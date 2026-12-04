@@ -17,6 +17,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <div className="header__inner">
           <Logo size={28} />
           <div className="header__right">
+            <div className="header__user">
+              <strong>{props.user?.fullName ?? props.user?.email}</strong>
+              <span>{props.user?.role}</span>
+            </div>
             <ThemeToggle />
             <Form route="session.destroy">
               <button type="submit" className="btn btn--secondary btn--sm">

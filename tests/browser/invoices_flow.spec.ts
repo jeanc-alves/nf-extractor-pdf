@@ -1,5 +1,6 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
+import Invoice from '#models/invoice'
 import { Role } from '#enums/role'
 import { makeActor } from '#tests/helpers/factories'
 import { pdfBytes, restorePdf, useFakePdf } from '#tests/helpers/fake_pdf'
@@ -17,7 +18,7 @@ async function login(page: Page, email: string, token: string) {
 test.group('Browser: roles and upload', (group) => {
   group.each.setup(async () => {
     useFakePdf()
-    await testUtils.db().truncate()
+    return testUtils.db().truncate()
   })
   group.each.teardown(() => restorePdf())
 
@@ -36,7 +37,7 @@ test.group('Browser: roles and upload', (group) => {
       buffer: pdfBytes('N:321'),
     })
     await page.getByRole('button', { name: 'Enviar' }).click()
-    await page.getByText('EXTRAIDO').waitFor()
+    await page.getByRole('cell', { name: 'Extraída', exact: true }).waitFor()
 
     await page.getByRole('link', { name: 'Notas' }).click()
     await page.waitForURL('**/invoices')
@@ -45,6 +46,35 @@ test.group('Browser: roles and upload', (group) => {
     await page.getByRole('link', { name: 'Detalhes' }).first().click()
     await page.waitForURL(/\/invoices\/\d+/)
     assert.include(await page.locator('h1').innerText(), '321')
+  })
+
+  test('ADMIN uploads several PDFs in one submission and every one is processed', async ({
+    visit,
+    assert,
+  }) => {
+    const admin = await makeActor(Role.ADMIN, 'multi@e2e.test')
+    const page = await visit('/login')
+    await login(page, 'multi@e2e.test', admin.token)
+
+    await page.getByRole('link', { name: 'Upload' }).click()
+    await page.locator('input[type="file"]').setInputFiles(
+      [1, 2, 3].map((number) => ({
+        name: `nota-${number}.pdf`,
+        mimeType: 'application/pdf',
+        buffer: pdfBytes(`N:${number}`),
+      }))
+    )
+    await page.getByRole('button', { name: 'Enviar' }).click()
+    await page.getByRole('heading', { name: 'Resultado' }).waitFor()
+
+    assert.equal(await page.locator('tbody tr').count(), 3)
+    assert.equal(
+      await Invoice.query()
+        .count('* as total')
+        .firstOrFail()
+        .then((row) => Number(row.$extras.total)),
+      3
+    )
   })
 
   test('CONSUMER sees only the invoice menu and is blocked from /upload', async ({

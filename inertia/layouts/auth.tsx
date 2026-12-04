@@ -1,5 +1,6 @@
 import Logo from '~/components/logo'
 import { type ReactNode } from 'react'
+import { FileSearch, Gauge, ShieldCheck } from 'lucide-react'
 import FlashToasts from '~/components/flash_toasts'
 import ThemeToggle from '~/components/theme_toggle'
 
@@ -18,25 +19,31 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
 
-          <p className="auth__quote">
-            Auth, kept intentionally minimal so you can build it your way.
-          </p>
-
-          <div>
-            <div className="pitch__t">Looking for production-ready auth?</div>
-            <p className="pitch__p">
-              Check out Feature packs, production-ready full-stack components from the creator of
-              AdonisJS.
+          <div className="auth__hero">
+            <h2>Dados de notas fiscais, direto do PDF.</h2>
+            <p>
+              Envie DANFE, NFC-e e NFS-e e consulte emitente, filial, valores e parcelas de cada
+              nota, separados por CNPJ/CPF.
             </p>
-            <a
-              className="il pitch__a"
-              href="https://plus.adonisjs.com/feature-packs"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Explore Feature packs →
-            </a>
+            <ul className="auth__features">
+              <li>
+                <FileSearch size={18} />
+                Leitura da camada de texto do PDF, sem OCR nem IA.
+              </li>
+              <li>
+                <ShieldCheck size={18} />
+                Acesso por chave de API de visualização única.
+              </li>
+              <li>
+                <Gauge size={18} />
+                Indicador de confiança em cada nota extraída.
+              </li>
+            </ul>
           </div>
+
+          <p className="pitch__p" style={{ color: 'rgb(255 255 255 / 0.6)' }}>
+            Perfis ADMIN e CONSUMER · dados em PostgreSQL
+          </p>
         </aside>
       </div>
       <FlashToasts />

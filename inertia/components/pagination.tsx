@@ -14,24 +14,31 @@ export default function Pagination({
   metadata: PageMetadata
   qs?: Query
 }) {
-  const { currentPage, lastPage, total } = metadata
+  const { currentPage, lastPage, total, perPage } = metadata
   const query = (page: number): Query => ({ ...qs, page })
+  const first = total === 0 ? 0 : (currentPage - 1) * perPage + 1
+  const last = Math.min(currentPage * perPage, total)
 
   return (
-    <div className="row-actions" style={{ marginTop: 16 }}>
-      {currentPage > 1 && (
-        <Link className="btn btn--ghost btn--sm" route={route} qs={query(currentPage - 1)}>
-          Anterior
-        </Link>
-      )}
-      <span className="mono" style={{ fontSize: 12.5 }}>
-        Página {currentPage} de {lastPage} · {total} registros
+    <div className="pager">
+      <span>
+        {first}–{last} de {total} registros
       </span>
-      {currentPage < lastPage && (
-        <Link className="btn btn--ghost btn--sm" route={route} qs={query(currentPage + 1)}>
-          Próxima
-        </Link>
-      )}
+      <div className="pager__buttons">
+        {currentPage > 1 ? (
+          <Link className="btn btn--secondary btn--sm" route={route} qs={query(currentPage - 1)}>
+            ← Anterior
+          </Link>
+        ) : null}
+        <span style={{ alignSelf: 'center' }}>
+          Página {currentPage} de {lastPage}
+        </span>
+        {currentPage < lastPage ? (
+          <Link className="btn btn--secondary btn--sm" route={route} qs={query(currentPage + 1)}>
+            Próxima →
+          </Link>
+        ) : null}
+      </div>
     </div>
   )
 }

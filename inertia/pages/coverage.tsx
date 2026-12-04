@@ -1,6 +1,6 @@
 import Page from '~/components/page'
-import Section from '~/components/section'
 import AppLayout from '~/layouts/app'
+import { DOC_TYPE_LABELS, FAILURE_LABELS, FIELD_LABELS } from '~/lib/labels'
 import type { InertiaProps } from '~/types'
 
 type Report = {
@@ -11,68 +11,91 @@ type Report = {
   failuresByReason: Record<string, number>
 }
 
-const FIELD_LABELS: Record<string, string> = {
-  issuerName: 'Razão social do emitente',
-  branchDocument: 'CNPJ da filial',
-  branchName: 'Nome da filial',
-  series: 'Série',
-  accessKey: 'Chave de acesso',
-  competenceDate: 'Competência',
-  discount: 'Desconto',
-  surcharge: 'Acréscimo',
+function sum(counts: Record<string, number>): number {
+  return Object.values(counts).reduce((total, value) => total + value, 0)
 }
 
-function Counts({ title, counts }: { title: string; counts: Record<string, number> }) {
+function Counts({
+  title,
+  counts,
+  labels = {},
+}: {
+  title: string
+  counts: Record<string, number>
+  labels?: Record<string, string>
+}) {
   const entries = Object.entries(counts)
   return (
-    <Section title={title}>
+    <section className="card">
+      <h2 className="card__title">{title}</h2>
       {entries.length === 0 ? (
-        <p>Sem registros.</p>
+        <p className="stat__hint">Sem registros.</p>
       ) : (
-        <table className="data-table">
-          <tbody>
-            {entries.map(([key, total]) => (
-              <tr key={key}>
-                <th scope="row">{key}</th>
-                <td>{total}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        entries.map(([key, total]) => (
+          <div key={key} className="count-row">
+            <span>{labels[key] ?? key}</span>
+            <strong>{total}</strong>
+          </div>
+        ))
       )}
-    </Section>
+    </section>
   )
 }
 
 export default function Coverage({ report }: InertiaProps<{ report: Report }>) {
+  const failures = sum(report.failuresByReason)
+  const alerts = report.byConfidence.ALERTA ?? 0
   return (
     <Page
       title="Cobertura da extração"
-      description={`${report.invoices} notas gravadas. Percentual de preenchimento de cada campo.`}
+      description="Quanto de cada campo foi preenchido nas notas já cadastradas."
     >
-      <Section title="Campos">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Campo</th>
-              <th>Preenchidos</th>
-              <th>%</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.fields.map((entry) => (
-              <tr key={entry.field}>
-                <td>{FIELD_LABELS[entry.field] ?? entry.field}</td>
-                <td>{entry.filled}</td>
-                <td>{entry.percent.toLocaleString('pt-BR')}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Section>
-      <Counts title="Por tipo de documento" counts={report.byDocType} />
-      <Counts title="Por confiança" counts={report.byConfidence} />
-      <Counts title="Falhas por motivo" counts={report.failuresByReason} />
+      <div className="stats">
+        <div className="stat stat--accent">
+          <div className="stat__label">Notas cadastradas</div>
+          <div className="stat__value">{report.invoices}</div>
+        </div>
+        <div className="stat stat--ok">
+          <div className="stat__label">Confiança OK</div>
+          <div className="stat__value">{report.byConfidence.OK ?? 0}</div>
+        </div>
+        <div className="stat stat--warn">
+          <div className="stat__label">Com alerta</div>
+          <div className="stat__value">{alerts}</div>
+        </div>
+        <div className="stat stat--danger">
+          <div className="stat__label">Arquivos não extraídos</div>
+          <div className="stat__value">{failures}</div>
+        </div>
+      </div>
+
+      <section className="card">
+        <h2 className="card__title">Preenchimento por campo</h2>
+        {report.fields.map((entry) => (
+          <div key={entry.field} className="coverage-row">
+            <span>{FIELD_LABELS[entry.field] ?? entry.field}</span>
+            <div className="bar" role="presentation">
+              <span style={{ width: `${entry.percent}%` }} />
+            </div>
+            <span className="coverage-row__value">
+              {entry.filled} · {entry.percent.toLocaleString('pt-BR')}%
+            </span>
+          </div>
+        ))}
+        <p className="stat__hint" style={{ marginTop: 10 }}>
+          Competência existe só na NFS-e e acréscimo é sempre vazio na DANFE, por decisão do
+          projeto.
+        </p>
+      </section>
+
+      <div className="grid-2">
+        <Counts title="Por tipo de documento" counts={report.byDocType} labels={DOC_TYPE_LABELS} />
+        <Counts
+          title="Falhas por motivo"
+          counts={report.failuresByReason}
+          labels={FAILURE_LABELS}
+        />
+      </div>
     </Page>
   )
 }

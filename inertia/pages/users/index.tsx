@@ -1,4 +1,5 @@
 import Page from '~/components/page'
+import Badge from '~/components/badge'
 import AppLayout from '~/layouts/app'
 import ApiKeyDialog from '~/components/api_key_dialog'
 import { useState } from 'react'
@@ -85,7 +86,7 @@ function UserRow({ user, isSelf }: { user: Data.User; isSelf: boolean }) {
         </Form>
       </td>
       <td>
-        <span className="tag">{user.active ? 'Ativo' : 'Inativo'}</span>
+        <Badge tone={user.active ? 'ok' : 'neutral'}>{user.active ? 'Ativo' : 'Inativo'}</Badge>
       </td>
       <td>
         <div className="row-actions">
