@@ -1,0 +1,110 @@
+const MONEY_PATTERN = /^(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}$|^(?:R\$\s*)?-?\d+,\d{2}$/
+const DOT_DECIMAL_MONEY = /^\d+\.\d{2}$/
+const DATE_PATTERN = /(\d{2})[/-](\d{2})[/-](\d{4})/
+const CNPJ_FORMAT = /\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/
+const CPF_FORMAT = /\d{3}\.\d{3}\.\d{3}-\d{2}/
+
+export function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replaceAll(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replaceAll(/\s*\/\s*/g, '/')
+    .replaceAll(/\s+/g, ' ')
+    .replace(/\s*:$/, '')
+    .trim()
+}
+
+export function isMoney(text: string): boolean {
+  const value = text.trim()
+  return MONEY_PATTERN.test(value) || DOT_DECIMAL_MONEY.test(value)
+}
+
+/** "R$ 1.234,56" -> 123456. Retorna null para "-", vazio ou texto que não é valor. */
+export function parseMoneyToCents(text: string | null | undefined): number | null {
+  if (!text) return null
+  const trimmed = text.trim()
+  if (!isMoney(trimmed)) return null
+  const value = DOT_DECIMAL_MONEY.test(trimmed) ? trimmed.replace('.', ',') : trimmed
+  const cleaned = value.replace('R$', '').replaceAll('.', '').replace(',', '').replaceAll(/\s/g, '')
+  return Number.parseInt(cleaned, 10)
+}
+
+/** "28/09/2026 10:07:01" -> "2026-09-28". Data inexistente (31/02) retorna null. */
+export function parseDate(text: string | null | undefined): string | null {
+  const match = text ? DATE_PATTERN.exec(text) : null
+  if (!match) return null
+  const [, day, month, year] = match
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+  const valid =
+    date.getUTCFullYear() === Number(year) &&
+    date.getUTCMonth() === Number(month) - 1 &&
+    date.getUTCDate() === Number(day)
+  return valid ? `${year}-${month}-${day}` : null
+}
+
+export function digitsOnly(text: string | null | undefined): string | null {
+  const digits = text?.replaceAll(/\D/g, '') ?? ''
+  return digits.length > 0 ? digits : null
+}
+
+/** Primeiro CNPJ ou CPF formatado encontrado no texto, só com dígitos. */
+export function findDocument(text: string | null | undefined): string | null {
+  if (!text) return null
+  const found = CNPJ_FORMAT.exec(text) ?? CPF_FORMAT.exec(text)
+  return found ? digitsOnly(found[0]) : null
+}
+
+function checkDigit(digits: number[], weights: number[]): number {
+  const sum = digits.reduce((acc, digit, index) => acc + digit * weights[index], 0)
+  const rest = sum % 11
+  return rest < 2 ? 0 : 11 - rest
+}
+
+const CNPJ_WEIGHTS_1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+const CNPJ_WEIGHTS_2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+const CPF_WEIGHTS_1 = [10, 9, 8, 7, 6, 5, 4, 3, 2]
+const CPF_WEIGHTS_2 = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]
+
+function hasValidDigits(digits: number[], w1: number[], w2: number[]): boolean {
+  const base = digits.slice(0, w1.length)
+  const first = checkDigit(base, w1)
+  const second = checkDigit([...base, first], w2)
+  return digits[w1.length] === first && digits[w1.length + 1] === second
+}
+
+export function isValidDocument(document: string | null): boolean {
+  if (!document || /^(\d)\1+$/.test(document)) return false
+  const digits = [...document].map(Number)
+  if (digits.length === 14) return hasValidDigits(digits, CNPJ_WEIGHTS_1, CNPJ_WEIGHTS_2)
+  if (digits.length === 11) return hasValidDigits(digits, CPF_WEIGHTS_1, CPF_WEIGHTS_2)
+  return false
+}
+
+export interface AccessKeyParts {
+  issuerDocument: string
+  series: string
+  number: string
+}
+
+const ACCESS_KEY_44 = /(?:\d{4}\s?){10}\d{4}/
+
+/** Chave de acesso de NF-e/NFC-e (44 dígitos): extrai CNPJ do emitente, série e número. */
+export function findAccessKey(text: string): string | null {
+  const found = ACCESS_KEY_44.exec(text)
+  const digits = found ? digitsOnly(found[0]) : null
+  return digits?.length === 44 ? digits : null
+}
+
+export function parseAccessKey(key: string): AccessKeyParts {
+  return {
+    issuerDocument: key.slice(6, 20),
+    series: String(Number(key.slice(22, 25))),
+    number: String(Number(key.slice(25, 34))),
+  }
+}
+
+export function normalizeNumber(text: string | null | undefined): string | null {
+  const digits = digitsOnly(text)
+  return digits ? String(Number(digits)) : null
+}

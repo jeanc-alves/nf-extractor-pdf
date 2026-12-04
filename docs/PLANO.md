@@ -73,4 +73,10 @@ Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + fil
   Chave em claro só na resposta de criação/rotação (API: `Cache-Control: no-store`; UI: flash + diálogo, some ao
   fechar ou recarregar). ADMIN não rebaixa nem desativa a si mesmo (basta para nunca ficar sem ADMIN ativo:
   quem altera é sempre um ADMIN ativo). 26 testes, type-check e lint verdes; fluxo conferido no navegador.
-- [ ] Fase 3 em diante: ver Fases.
+- [x] Fase 3 (extração): `PdfTextExtractor` (pdfjs, posição de cada trecho), detector de tipo, parsers DANFE/NFC-e/NFS-e
+  por grade de colunas, validações de confiança, orquestrador `InvoiceExtractor`, comandos `nf:coverage` e `nf:dump`.
+  **Corpus (94 PDFs): 87 extraídos, 0 alertas.** Falhas: 5 só imagem (`SEM_TEXTO`) e 2 NFS-e sem rótulos
+  (`LAYOUT_NAO_RECONHECIDO`, exceções fora do escopo). Das 89 com texto: 97,8%. Total = valor no nome do arquivo em 66 de 69
+  comparáveis (as 3 diferenças são do nome do arquivo, não do PDF). 51 testes, type-check e lint verdes.
+  - Pendente de decisão: definição de **acréscimo** na DANFE (hoje = frete + seguro + outras despesas acessórias).
+- [ ] Fase 4 em diante: ver Fases.
