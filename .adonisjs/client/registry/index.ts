@@ -74,6 +74,30 @@ const routes = {
     tokens: [[0,"logout"]],
     types: placeholder as Registry['session.destroy']['types'],
   },
+  'users.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/users',
+    tokens: [[0,"users"]],
+    types: placeholder as Registry['users.index']['types'],
+  },
+  'users.store': {
+    methods: ["POST"],
+    pattern: '/users',
+    tokens: [[0,"users"]],
+    types: placeholder as Registry['users.store']['types'],
+  },
+  'users.update': {
+    methods: ["PATCH"],
+    pattern: '/users/:id',
+    tokens: [[0,"users"],[1,"id"]],
+    types: placeholder as Registry['users.update']['types'],
+  },
+  'users.rotate_key': {
+    methods: ["POST"],
+    pattern: '/users/:id/api-key',
+    tokens: [[0,"users"],[1,"id"],[0,"api-key"]],
+    types: placeholder as Registry['users.rotate_key']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

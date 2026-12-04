@@ -69,5 +69,8 @@ Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + fil
 - [x] Fase 1: `users` (role, active, sem senha), `api_keys` (hash SHA-256, revogação), `ApiKeyService`,
   middlewares `apiToken` e `role`, login da UI por e-mail + chave, `/signup` removido, CSRF isento só em `/api/`,
   comando `node ace user:create-admin <email> [--rotate]`, `GET /api/me`. 13 testes, type-check e lint verdes.
-- [ ] Fase 2: CRUD de usuários (API + `/users`), geração/rotação de chave de visualização única.
+- [x] Fase 2: `/api/users` (ADMIN) e página `/users` (Inertia): criar, perfil, ativar/desativar, nova chave.
+  Chave em claro só na resposta de criação/rotação (API: `Cache-Control: no-store`; UI: flash + diálogo, some ao
+  fechar ou recarregar). ADMIN não rebaixa nem desativa a si mesmo (basta para nunca ficar sem ADMIN ativo:
+  quem altera é sempre um ADMIN ativo). 26 testes, type-check e lint verdes; fluxo conferido no navegador.
 - [ ] Fase 3 em diante: ver Fases.

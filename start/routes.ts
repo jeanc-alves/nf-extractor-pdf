@@ -44,3 +44,12 @@ router
     router.post('logout', [controllers.Session, 'destroy'])
   })
   .use(middleware.auth())
+
+router
+  .group(() => {
+    router.get('/users', [controllers.UsersPage, 'index']).as('users.index')
+    router.post('/users', [controllers.UsersPage, 'store']).as('users.store')
+    router.patch('/users/:id', [controllers.UsersPage, 'update']).as('users.update')
+    router.post('/users/:id/api-key', [controllers.UsersPage, 'rotateKey']).as('users.rotate_key')
+  })
+  .use([middleware.auth(), middleware.role({ roles: [Role.ADMIN] })])

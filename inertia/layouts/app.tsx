@@ -1,12 +1,16 @@
 import Logo from '~/components/logo'
 import { type ReactNode } from 'react'
-import { House, LogOut } from 'lucide-react'
+import { House, LogOut, Users } from 'lucide-react'
+import { usePage } from '@inertiajs/react'
 import { Form } from '@adonisjs/inertia/react'
 import FlashToasts from '~/components/flash_toasts'
 import ThemeToggle from '~/components/theme_toggle'
 import NavLink from '~/components/nav_link'
 
 export default function AppLayout({ children }: { children: ReactNode }) {
+  const { props } = usePage()
+  const isAdmin = props.user?.role === 'ADMIN'
+
   return (
     <>
       <header className="header header--bar">
@@ -16,7 +20,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <Form route="session.destroy">
               <button type="submit" className="btn btn--secondary btn--sm">
-                <LogOut size={15} /> Log out
+                <LogOut size={15} /> Sair
               </button>
             </Form>
           </div>
@@ -33,6 +37,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <House size={14} />
             Dashboard
           </NavLink>
+          {isAdmin && (
+            <NavLink route="users.index" className="subnav__item">
+              <Users size={14} />
+              Usuários
+            </NavLink>
+          )}
         </div>
       </nav>
 

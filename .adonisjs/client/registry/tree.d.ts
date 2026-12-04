@@ -19,4 +19,10 @@ export interface ApiDefinition {
     rotateKey: typeof routes['api_users.rotate_key']
   }
   dashboard: typeof routes['dashboard']
+  users: {
+    index: typeof routes['users.index']
+    store: typeof routes['users.store']
+    update: typeof routes['users.update']
+    rotateKey: typeof routes['users.rotate_key']
+  }
 }

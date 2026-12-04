@@ -42,8 +42,10 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
 
     const success: string | undefined = session?.flashMessages.get('success')
     const error: string | undefined = session?.flashMessages.get('error')
+    /** Chave de API em claro: existe só nesta resposta (visualização única). */
+    const apiKey: string | undefined = session?.flashMessages.get('apiKey')
 
-    return { success, error }
+    return { success, error, apiKey }
   }
 
   async handle(ctx: HttpContext, next: NextFn) {
