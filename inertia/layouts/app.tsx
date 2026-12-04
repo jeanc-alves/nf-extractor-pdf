@@ -1,6 +1,6 @@
 import Logo from '~/components/logo'
 import { type ReactNode } from 'react'
-import { House, LogOut, Users } from 'lucide-react'
+import { BarChart3, FileText, LogOut, TriangleAlert, Upload, Users } from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import { Form } from '@adonisjs/inertia/react'
 import FlashToasts from '~/components/flash_toasts'
@@ -29,19 +29,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
       <nav className="subnav">
         <div className="subnav__inner">
-          {/*
-            Top-level app navigation. Add a NavLink here for every new area of
-            your app. It marks itself active on the current page.
-          */}
-          <NavLink route="dashboard" className="subnav__item">
-            <House size={14} />
-            Dashboard
+          <NavLink route="invoices.index" className="subnav__item">
+            <FileText size={14} />
+            Notas
           </NavLink>
           {isAdmin && (
-            <NavLink route="users.index" className="subnav__item">
-              <Users size={14} />
-              Usuários
-            </NavLink>
+            <>
+              <NavLink route="upload.create" className="subnav__item">
+                <Upload size={14} />
+                Upload
+              </NavLink>
+              <NavLink route="extraction_failures.index" className="subnav__item">
+                <TriangleAlert size={14} />
+                Falhas
+              </NavLink>
+              <NavLink route="coverage.show" className="subnav__item">
+                <BarChart3 size={14} />
+                Cobertura
+              </NavLink>
+              <NavLink route="users.index" className="subnav__item">
+                <Users size={14} />
+                Usuários
+              </NavLink>
+            </>
           )}
         </div>
       </nav>

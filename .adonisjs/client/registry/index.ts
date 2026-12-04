@@ -80,11 +80,65 @@ const routes = {
     tokens: [[0,"api"],[0,"extraction-failures"]],
     types: placeholder as Registry['api_extraction_failures.index']['types'],
   },
+  'api_coverage.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/coverage',
+    tokens: [[0,"api"],[0,"coverage"]],
+    types: placeholder as Registry['api_coverage.show']['types'],
+  },
+  'api_invoice_search.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/invoices',
+    tokens: [[0,"api"],[0,"invoices"]],
+    types: placeholder as Registry['api_invoice_search.index']['types'],
+  },
+  'api_invoice_search.export': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/invoices/export',
+    tokens: [[0,"api"],[0,"invoices"],[0,"export"]],
+    types: placeholder as Registry['api_invoice_search.export']['types'],
+  },
+  'api_invoice_search.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/invoices/:id',
+    tokens: [[0,"api"],[0,"invoices"],[1,"id"]],
+    types: placeholder as Registry['api_invoice_search.show']['types'],
+  },
+  'api_issuers.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/issuers',
+    tokens: [[0,"api"],[0,"issuers"]],
+    types: placeholder as Registry['api_issuers.index']['types'],
+  },
+  'api_issuers.invoices': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/issuers/:document/invoices',
+    tokens: [[0,"api"],[0,"issuers"],[1,"document"],[0,"invoices"]],
+    types: placeholder as Registry['api_issuers.invoices']['types'],
+  },
   'dashboard': {
     methods: ["GET","HEAD"],
     pattern: '/dashboard',
     tokens: [[0,"dashboard"]],
     types: placeholder as Registry['dashboard']['types'],
+  },
+  'invoices.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/invoices',
+    tokens: [[0,"invoices"]],
+    types: placeholder as Registry['invoices.index']['types'],
+  },
+  'invoices.export': {
+    methods: ["GET","HEAD"],
+    pattern: '/invoices/export',
+    tokens: [[0,"invoices"],[0,"export"]],
+    types: placeholder as Registry['invoices.export']['types'],
+  },
+  'invoices.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/invoices/:id',
+    tokens: [[0,"invoices"],[1,"id"]],
+    types: placeholder as Registry['invoices.show']['types'],
   },
   'session.destroy': {
     methods: ["POST"],
@@ -115,6 +169,30 @@ const routes = {
     pattern: '/users/:id/api-key',
     tokens: [[0,"users"],[1,"id"],[0,"api-key"]],
     types: placeholder as Registry['users.rotate_key']['types'],
+  },
+  'upload.create': {
+    methods: ["GET","HEAD"],
+    pattern: '/upload',
+    tokens: [[0,"upload"]],
+    types: placeholder as Registry['upload.create']['types'],
+  },
+  'upload.store': {
+    methods: ["POST"],
+    pattern: '/upload',
+    tokens: [[0,"upload"]],
+    types: placeholder as Registry['upload.store']['types'],
+  },
+  'extraction_failures.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/extraction-failures',
+    tokens: [[0,"extraction-failures"]],
+    types: placeholder as Registry['extraction_failures.index']['types'],
+  },
+  'coverage.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/coverage',
+    tokens: [[0,"coverage"]],
+    types: placeholder as Registry['coverage.show']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

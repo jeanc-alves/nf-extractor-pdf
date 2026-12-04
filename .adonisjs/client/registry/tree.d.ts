@@ -25,11 +25,38 @@ export interface ApiDefinition {
   apiExtractionFailures: {
     index: typeof routes['api_extraction_failures.index']
   }
+  apiCoverage: {
+    show: typeof routes['api_coverage.show']
+  }
+  apiInvoiceSearch: {
+    index: typeof routes['api_invoice_search.index']
+    export: typeof routes['api_invoice_search.export']
+    show: typeof routes['api_invoice_search.show']
+  }
+  apiIssuers: {
+    index: typeof routes['api_issuers.index']
+    invoices: typeof routes['api_issuers.invoices']
+  }
   dashboard: typeof routes['dashboard']
+  invoices: {
+    index: typeof routes['invoices.index']
+    export: typeof routes['invoices.export']
+    show: typeof routes['invoices.show']
+  }
   users: {
     index: typeof routes['users.index']
     store: typeof routes['users.store']
     update: typeof routes['users.update']
     rotateKey: typeof routes['users.rotate_key']
+  }
+  upload: {
+    create: typeof routes['upload.create']
+    store: typeof routes['upload.store']
+  }
+  extractionFailures: {
+    index: typeof routes['extraction_failures.index']
+  }
+  coverage: {
+    show: typeof routes['coverage.show']
   }
 }

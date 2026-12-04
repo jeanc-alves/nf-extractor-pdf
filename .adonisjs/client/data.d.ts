@@ -7,6 +7,9 @@
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
 import type ExtractionFailureTransformer from '#transformers/extraction_failure_transformer'
+import type InvoiceInstallmentTransformer from '#transformers/invoice_installment_transformer'
+import type InvoiceTransformer from '#transformers/invoice_transformer'
+import type IssuerTransformer from '#transformers/issuer_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 import type InertiaMiddleware from '#middleware/inertia_middleware'
 
@@ -14,6 +17,18 @@ export namespace Data {
   export type ExtractionFailure = InferData<ExtractionFailureTransformer>
   export namespace ExtractionFailure {
     export type Variants = InferVariants<ExtractionFailureTransformer>
+  }
+  export type InvoiceInstallment = InferData<InvoiceInstallmentTransformer>
+  export namespace InvoiceInstallment {
+    export type Variants = InferVariants<InvoiceInstallmentTransformer>
+  }
+  export type Invoice = InferData<InvoiceTransformer>
+  export namespace Invoice {
+    export type Variants = InferVariants<InvoiceTransformer>
+  }
+  export type Issuer = InferData<IssuerTransformer>
+  export namespace Issuer {
+    export type Variants = InferVariants<IssuerTransformer>
   }
   export type User = InferData<UserTransformer>
   export namespace User {

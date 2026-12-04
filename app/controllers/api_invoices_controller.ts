@@ -1,15 +1,11 @@
-import { MAX_BATCH_FILES, MAX_UPLOAD_FILE_SIZE } from '#enums/upload'
-import InvoiceIngestionService, { type FileOutcome } from '#services/invoice_ingestion_service'
+import { MAX_BATCH_FILES } from '#enums/upload'
+import UploadProcessor, { UPLOAD_OPTIONS } from '#services/upload_processor'
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
-import type { MultipartFile } from '@adonisjs/core/bodyparser'
-import { readFile } from 'node:fs/promises'
-
-const UPLOAD_OPTIONS = { size: MAX_UPLOAD_FILE_SIZE, extnames: ['pdf'] }
 
 @inject()
 export default class ApiInvoicesController {
-  constructor(private readonly ingestion: InvoiceIngestionService) {}
+  constructor(private readonly uploads: UploadProcessor) {}
 
   /** Um PDF no campo `file`. */
   store(ctx: HttpContext) {
@@ -29,24 +25,8 @@ export default class ApiInvoicesController {
       })
     }
 
-    const data: FileOutcome[] = []
-    for (const file of files) {
-      data.push(await this.process(file, apiUser!.id))
-    }
-
+    const data = await this.uploads.process(files, apiUser!.id)
     const created = data.some((outcome) => outcome.notes.some((note) => note.status === 'EXTRAIDO'))
     return created ? response.created({ data }) : response.ok({ data })
-  }
-
-  private async process(file: MultipartFile, uploadedBy: number): Promise<FileOutcome> {
-    const filename = file.clientName
-    if (!file.isValid || !file.tmpPath) {
-      return {
-        filename,
-        notes: [{ status: 'NAO_EXTRAIDO', reason: 'ARQUIVO_INVALIDO' }],
-      }
-    }
-    const content = await readFile(file.tmpPath)
-    return this.ingestion.ingest({ filename, bytes: new Uint8Array(content) }, uploadedBy)
   }
 }

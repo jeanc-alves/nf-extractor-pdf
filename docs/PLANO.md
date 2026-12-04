@@ -85,6 +85,9 @@ Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + fil
   chave de acesso e emitente+número+série (`DUPLICADO`). Tipo do arquivo conferido pelo conteúdo (`ARQUIVO_INVALIDO`) e por `%PDF-` (`NAO_PDF`).
   Acréscimo da DANFE = `null` (decisão do usuário). **E2E com o extrator real: 86 notas, 62 emitentes, 14 parcelas, 0 alertas, 7 falhas;
   reenvio de tudo = 100% `DUPLICADO`.** 57 testes, type-check e lint verdes.
-- [ ] Fase 5: consultas (`GET /api/invoices`, `/:id`, `/api/issuers`, `/api/issuers/:document/invoices`, CSV, `/api/coverage`) e páginas
-  Inertia (`/invoices`, `/invoices/:id`, `/upload`, `/extraction-failures`, `/coverage`).
+- [x] Fase 5: consultas (`GET /api/invoices`, `/:id`, `/api/issuers`, `/api/issuers/:document/invoices`, CSV, `/api/coverage`) e páginas
+  Inertia (`/invoices`, `/invoices/:id`, `/upload`, `/extraction-failures`, `/coverage`). Filtros GET tratam campo vazio como não informado.
+  `/dashboard` redireciona para `/invoices`. CONSUMER lê notas e CSV; upload, falhas, cobertura e usuários são ADMIN. 71 testes, type-check e
+  lint verdes. Corpus reenviado no banco de dev: 86 notas, 0 alertas, 7 falhas. **Ressalva: as telas React não foram abertas no navegador**
+  (login por Playwright não executado); a verificação visual fica para a fase 6 (e2e).
 - [ ] Fase 6: e2e, revisão Sonar manual, README.

@@ -164,6 +164,84 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_extraction_failures_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'api_coverage.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/coverage'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_coverage_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_coverage_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_coverage_controller').default['show']>>>
+    }
+  }
+  'api_invoice_search.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/invoices'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/invoice').invoiceFilterValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'api_invoice_search.export': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/invoices/export'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/invoice').invoiceFilterValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['export']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['export']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['export']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'api_invoice_search.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/invoices/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['show']>>>
+    }
+  }
+  'api_issuers.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/issuers'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/invoice').issuerSearchValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_issuers_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_issuers_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_issuers_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'api_issuers.invoices': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/issuers/:document/invoices'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { document: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/invoice').invoiceFilterValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_issuers_controller').default['invoices']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_issuers_controller').default['invoices']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_issuers_controller').default['invoices']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'dashboard': {
     methods: ["GET","HEAD"]
     pattern: '/dashboard'
@@ -175,6 +253,45 @@ export interface Registry {
       response: unknown
       errorResponse: unknown
       rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'invoices.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/invoices'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/invoice').invoiceFilterValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/invoices_page_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/invoices_page_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/invoices_page_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'invoices.export': {
+    methods: ["GET","HEAD"]
+    pattern: '/invoices/export'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/invoice').invoiceFilterValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['export']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['export']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_invoice_search_controller').default['export']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'invoices.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/invoices/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/invoices_page_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/invoices_page_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/invoices_page_controller').default['show']>>>
     }
   }
   'session.destroy': {
@@ -240,6 +357,58 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_page_controller').default['rotateKey']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_page_controller').default['rotateKey']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_page_controller').default['rotateKey']>>>
+    }
+  }
+  'upload.create': {
+    methods: ["GET","HEAD"]
+    pattern: '/upload'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/upload_page_controller').default['create']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/upload_page_controller').default['create']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/upload_page_controller').default['create']>>>
+    }
+  }
+  'upload.store': {
+    methods: ["POST"]
+    pattern: '/upload'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/upload_page_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/upload_page_controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/upload_page_controller').default['store']>>>
+    }
+  }
+  'extraction_failures.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/extraction-failures'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user').pageValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'coverage.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/coverage'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/coverage_page_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/coverage_page_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/coverage_page_controller').default['show']>>>
     }
   }
 }

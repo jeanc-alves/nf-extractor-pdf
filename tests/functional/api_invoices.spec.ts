@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import db from '@adonisjs/lucid/services/db'
 import testUtils from '@adonisjs/core/services/test_utils'
 import ExtractionFailure from '#models/extraction_failure'
 import Invoice from '#models/invoice'
@@ -68,6 +69,9 @@ test.group('API /api/invoices upload', (group) => {
     assert.equal(outcome.notes[0].confidence, 'OK')
 
     const invoice = await Invoice.query().preload('issuer').firstOrFail()
+    assert.deepEqual(invoice.warnings, [])
+    const raw = await db.rawQuery('SELECT jsonb_typeof(warnings) AS kind FROM invoices')
+    assert.equal(raw.rows[0].kind, 'array')
     assert.equal(invoice.issuer.document, ISSUER_CNPJ)
     assert.equal(invoice.issuer.documentType, 'CNPJ')
     assert.equal(invoice.invoiceNumber, '123')

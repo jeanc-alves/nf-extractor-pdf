@@ -4,10 +4,17 @@
  */
 
 export const controllers = {
+  ApiCoverage: () => import('#controllers/api_coverage_controller'),
   ApiExtractionFailures: () => import('#controllers/api_extraction_failures_controller'),
+  ApiInvoiceSearch: () => import('#controllers/api_invoice_search_controller'),
   ApiInvoices: () => import('#controllers/api_invoices_controller'),
+  ApiIssuers: () => import('#controllers/api_issuers_controller'),
   ApiUsers: () => import('#controllers/api_users_controller'),
+  CoveragePage: () => import('#controllers/coverage_page_controller'),
+  FailuresPage: () => import('#controllers/failures_page_controller'),
+  InvoicesPage: () => import('#controllers/invoices_page_controller'),
   Me: () => import('#controllers/me_controller'),
   Session: () => import('#controllers/session_controller'),
+  UploadPage: () => import('#controllers/upload_page_controller'),
   UsersPage: () => import('#controllers/users_page_controller'),
 }

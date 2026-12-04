@@ -1,0 +1,30 @@
+import InvoiceIngestionService, { type FileOutcome } from '#services/invoice_ingestion_service'
+import { MAX_UPLOAD_FILE_SIZE } from '#enums/upload'
+import { inject } from '@adonisjs/core'
+import type { MultipartFile } from '@adonisjs/core/bodyparser'
+import { readFile } from 'node:fs/promises'
+
+export const UPLOAD_OPTIONS = { size: MAX_UPLOAD_FILE_SIZE, extnames: ['pdf'] }
+
+/** Processa arquivos recebidos em multipart; compartilhado pela API e pela página de upload. */
+@inject()
+export default class UploadProcessor {
+  constructor(private readonly ingestion: InvoiceIngestionService) {}
+
+  async process(files: MultipartFile[], uploadedBy: number): Promise<FileOutcome[]> {
+    const outcomes: FileOutcome[] = []
+    for (const file of files) {
+      outcomes.push(await this.processOne(file, uploadedBy))
+    }
+    return outcomes
+  }
+
+  private async processOne(file: MultipartFile, uploadedBy: number): Promise<FileOutcome> {
+    const filename = file.clientName
+    if (!file.isValid || !file.tmpPath) {
+      return { filename, notes: [{ status: 'NAO_EXTRAIDO', reason: 'ARQUIVO_INVALIDO' }] }
+    }
+    const content = await readFile(file.tmpPath)
+    return this.ingestion.ingest({ filename, bytes: new Uint8Array(content) }, uploadedBy)
+  }
+}

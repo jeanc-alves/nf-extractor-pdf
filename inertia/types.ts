@@ -2,6 +2,18 @@ import { type Data } from '@generated/data'
 import { type PropsWithChildren } from 'react'
 import { type JSONDataTypes } from '@adonisjs/core/types/transformers'
 
+export type PageMetadata = {
+  total: number
+  perPage: number
+  currentPage: number
+  lastPage: number
+}
+
+export type Paginated<T> = {
+  data: T[]
+  metadata: PageMetadata
+}
+
 export type InertiaProps<T extends JSONDataTypes = {}> = PropsWithChildren<Data.SharedProps & T>
 
 /**
