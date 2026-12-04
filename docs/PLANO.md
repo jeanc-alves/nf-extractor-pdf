@@ -1,0 +1,69 @@
+# Plano — API de extração de dados de NF (PDF)
+
+Projeto (AdonisJS 7 + Inertia/React + PostgreSQL). Corpus de exemplo em `notas/` (94 PDFs).
+
+## Achados do corpus
+- Metadados do PDF não carregam dado fiscal: a extração parte da **camada de texto** do conteúdo.
+- 89 PDFs têm texto; 5 são imagem (sem OCR → `NAO_EXTRAIDO` / `SEM_TEXTO`).
+- Tipos: DANFE (NF-e) ~81, NFC-e, NFS-e (3, únicas com "Competência").
+- Nome com vários números = **uma** nota com parcelas (bloco "Faturas"); o nome do arquivo não é dado.
+
+## Decisões fechadas
+- Fornecedor e razão social = emitente; filial = CNPJ do destinatário; separação por CNPJ/CPF do emitente.
+- Só PostgreSQL (testes também). AdonisJS + Inertia (UI de validação).
+- Competência `null` fora da NFS-e. Sem OCR, sem IA, sem fallback para exceções.
+- Parcelas em `invoice_installments`. Uma nota por chave de acesso (separa por página se houver mais de uma).
+- Incluídas: indicador de confiança, cobertura do corpus, exportação CSV. **Fora:** download do PDF original.
+
+## Modelo de dados
+`users` (role ADMIN|CONSUMER, active) · `api_keys` (prefix, key_hash SHA-256, last_used_at, revoked_at) ·
+`issuers` (document só dígitos, único) · `invoices` (access_key único, issuer_id, branch, number, series,
+issue_date, competence_date, total_amount, discount, surcharge, doc_type, confidence, source_filename,
+file_sha256 único, uploaded_by) · `invoice_installments` · `extraction_failures` (reason, file_sha256).
+Valores em `numeric(14,2)`.
+
+## Auth
+- API: header `x-api-token`; SHA-256 + comparação em tempo constante; token `nfx_<prefix>_<segredo>` com
+  `crypto.randomBytes`; **exibido uma única vez** (criação e rotação); rotação revoga a anterior.
+- UI: sessão por cookie (`secure`, `httpOnly`), login por e-mail + chave; sem cadastro público.
+- Primeiro ADMIN por comando ace; chave exibida uma vez no terminal.
+
+## Rotas
+| | ADMIN | CONSUMER |
+|---|---|---|
+| `POST /api/invoices`, `/api/invoices/batch` | ✔ | 403 |
+| `GET /api/invoices`, `/:id`, `/api/issuers`, `/api/issuers/:document/invoices`, CSV | ✔ | ✔ |
+| `GET /api/extraction-failures`, `/api/coverage` | ✔ | 403 |
+| `/api/users` CRUD, perfil, `POST /api/users/:id/api-key` | ✔ | 403 |
+
+Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + filtros na URL), `/invoices/:id`,
+`/upload` (ADMIN), `/extraction-failures` (ADMIN), `/coverage` (ADMIN).
+
+## Critérios de aceite
+- CA1 sem/ inválido/ revogado/ inativo → 401. CA2 CONSUMER em rota de escrita → 403.
+- CA3 ADMIN cria/edita/desativa/troca perfil. CA4 token em claro uma única vez; banco guarda só hash.
+- CA5 rotação invalida a anterior. CA6 não remover/desativar o último ADMIN nem o próprio perfil.
+- CA7 upload 1..N PDFs com resultado individual (`EXTRAIDO`/`NAO_EXTRAIDO`/`DUPLICADO`); falha não derruba o lote.
+- CA8 corpus: fornecedor, CPF/CNPJ, número, emissão e total em ≥ 85% dos PDFs com texto (recalibrar após 1ª medição).
+- CA9 desconto/acréscimo `0.00` se rótulo com zero, `null` se sem rótulo. CA10 competência só se declarada.
+- CA11 nunca inventar valor; obrigatório ausente → `NAO_EXTRAIDO`, nada em `invoices`.
+- CA12 sem texto / layout desconhecido / não-PDF → motivo, sem fallback.
+- CA13 idempotência por chave de acesso (e `file_sha256`). CA14 limite de tamanho e de arquivos por lote; magic bytes `%PDF`.
+- CA15 persistência vinculada ao emitente. CA16 listagem por CNPJ/CPF com filtros e paginação. CA17 `numeric` e ISO-8601.
+- CA18 testes unitários por parser + caracterização no corpus + e2e (auth, perfil, upload); type-check e suíte verdes.
+- CA19 diff revisado à mão contra `sonar-clean-code.md`.
+- CA20 UI com o mesmo controle de perfil. CA21 chave exibida uma vez; nunca em props Inertia nem resposta posterior.
+- CA22 indicador de confiança: CNPJ com DV válido, CNPJ/número batendo com a chave, soma das parcelas = total.
+- CA23 cobertura por campo (qtd e %) sobre o corpus. CA24 CSV exporta a tabela filtrada.
+
+## Fases
+1. Esqueleto: Adonis + Postgres, migrations, perfis, middlewares de chave e de perfil, remover signup, seed do ADMIN.
+2. Usuários e chaves (API + `/users`).
+3. Extração: `PdfTextExtractor`, detector, parsers DANFE/NFC-e/NFS-e, validações, relatório de cobertura.
+4. Upload e persistência, idempotência, falhas.
+5. Consultas, filtros, CSV, páginas Inertia.
+6. e2e, revisão Sonar manual, README.
+
+## Andamento
+- [x] Scaffold `nf-extractor` (kit react/Inertia), troca SQLite → PostgreSQL, migration base, type-check ok.
+- [ ] Fase 1 (restante): coluna `role`, `api_keys`, middlewares, remoção do `/signup`, comando do 1º ADMIN.
