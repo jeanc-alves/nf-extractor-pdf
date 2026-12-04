@@ -32,6 +32,36 @@ const routes = {
     tokens: [[0,"api"],[0,"me"]],
     types: placeholder as Registry['me.show']['types'],
   },
+  'api_users.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/users',
+    tokens: [[0,"api"],[0,"users"]],
+    types: placeholder as Registry['api_users.index']['types'],
+  },
+  'api_users.store': {
+    methods: ["POST"],
+    pattern: '/api/users',
+    tokens: [[0,"api"],[0,"users"]],
+    types: placeholder as Registry['api_users.store']['types'],
+  },
+  'api_users.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/users/:id',
+    tokens: [[0,"api"],[0,"users"],[1,"id"]],
+    types: placeholder as Registry['api_users.show']['types'],
+  },
+  'api_users.update': {
+    methods: ["PATCH"],
+    pattern: '/api/users/:id',
+    tokens: [[0,"api"],[0,"users"],[1,"id"]],
+    types: placeholder as Registry['api_users.update']['types'],
+  },
+  'api_users.rotate_key': {
+    methods: ["POST"],
+    pattern: '/api/users/:id/api-key',
+    tokens: [[0,"api"],[0,"users"],[1,"id"],[0,"api-key"]],
+    types: placeholder as Registry['api_users.rotate_key']['types'],
+  },
   'dashboard': {
     methods: ["GET","HEAD"],
     pattern: '/dashboard',

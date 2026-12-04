@@ -4,6 +4,7 @@
  */
 
 export const controllers = {
+  ApiUsers: () => import('#controllers/api_users_controller'),
   Me: () => import('#controllers/me_controller'),
   Session: () => import('#controllers/session_controller'),
 }

@@ -7,6 +7,7 @@
 |
 */
 
+import { Role } from '#enums/role'
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
@@ -23,9 +24,19 @@ router
 router
   .group(() => {
     router.get('me', [controllers.Me, 'show'])
+
+    router
+      .group(() => {
+        router.get('users', [controllers.ApiUsers, 'index'])
+        router.post('users', [controllers.ApiUsers, 'store'])
+        router.get('users/:id', [controllers.ApiUsers, 'show'])
+        router.patch('users/:id', [controllers.ApiUsers, 'update'])
+        router.post('users/:id/api-key', [controllers.ApiUsers, 'rotateKey'])
+      })
+      .use(middleware.role({ roles: [Role.ADMIN] }))
   })
   .prefix('/api')
-  .use(middleware.apiToken())
+  .use([middleware.forceJson(), middleware.apiToken()])
 
 router
   .group(() => {
