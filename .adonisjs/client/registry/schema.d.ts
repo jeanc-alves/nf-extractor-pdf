@@ -125,6 +125,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_users_controller').default['rotateKey']>>>
     }
   }
+  'api_invoices.store': {
+    methods: ["POST"]
+    pattern: '/api/invoices'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_invoices_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_invoices_controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_invoices_controller').default['store']>>>
+    }
+  }
+  'api_invoices.batch': {
+    methods: ["POST"]
+    pattern: '/api/invoices/batch'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_invoices_controller').default['batch']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_invoices_controller').default['batch']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_invoices_controller').default['batch']>>>
+    }
+  }
+  'api_extraction_failures.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/extraction-failures'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user').pageValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_extraction_failures_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_extraction_failures_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_extraction_failures_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'dashboard': {
     methods: ["GET","HEAD"]
     pattern: '/dashboard'

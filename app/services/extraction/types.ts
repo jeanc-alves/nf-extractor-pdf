@@ -1,7 +1,11 @@
 export type DocType = 'DANFE' | 'NFCE' | 'NFSE'
 
 export type FailureReason =
-  'NAO_PDF' | 'SEM_TEXTO' | 'LAYOUT_NAO_RECONHECIDO' | 'CAMPOS_OBRIGATORIOS_AUSENTES'
+  | 'NAO_PDF'
+  | 'SEM_TEXTO'
+  | 'LAYOUT_NAO_RECONHECIDO'
+  | 'CAMPOS_OBRIGATORIOS_AUSENTES'
+  | 'ARQUIVO_INVALIDO'
 
 export interface ParsedInstallment {
   number: string | null

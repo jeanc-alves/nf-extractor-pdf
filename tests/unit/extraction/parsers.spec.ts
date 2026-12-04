@@ -30,7 +30,7 @@ test.group('DANFE parser', () => {
     assert.isNull(invoice.competenceDate)
     assert.equal(invoice.totalCents, 15250)
     assert.equal(invoice.discountCents, 500)
-    assert.equal(invoice.surchargeCents, 1250)
+    assert.isNull(invoice.surchargeCents)
   })
 
   test('never invents values: no access key means no number or series', ({ assert }) => {

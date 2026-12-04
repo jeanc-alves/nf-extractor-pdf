@@ -32,6 +32,10 @@ router
         router.get('users/:id', [controllers.ApiUsers, 'show'])
         router.patch('users/:id', [controllers.ApiUsers, 'update'])
         router.post('users/:id/api-key', [controllers.ApiUsers, 'rotateKey'])
+
+        router.post('invoices', [controllers.ApiInvoices, 'store'])
+        router.post('invoices/batch', [controllers.ApiInvoices, 'batch'])
+        router.get('extraction-failures', [controllers.ApiExtractionFailures, 'index'])
       })
       .use(middleware.role({ roles: [Role.ADMIN] }))
   })

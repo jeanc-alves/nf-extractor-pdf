@@ -13,6 +13,9 @@ export type ScannedRoutes = {
     'api_users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api_users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api_users.rotate_key': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api_invoices.store': { paramsTuple?: []; params?: {} }
+    'api_invoices.batch': { paramsTuple?: []; params?: {} }
+    'api_extraction_failures.index': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'users.index': { paramsTuple?: []; params?: {} }
@@ -26,6 +29,7 @@ export type ScannedRoutes = {
     'me.show': { paramsTuple?: []; params?: {} }
     'api_users.index': { paramsTuple?: []; params?: {} }
     'api_users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api_extraction_failures.index': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'users.index': { paramsTuple?: []; params?: {} }
   }
@@ -35,6 +39,7 @@ export type ScannedRoutes = {
     'me.show': { paramsTuple?: []; params?: {} }
     'api_users.index': { paramsTuple?: []; params?: {} }
     'api_users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api_extraction_failures.index': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'users.index': { paramsTuple?: []; params?: {} }
   }
@@ -42,6 +47,8 @@ export type ScannedRoutes = {
     'session.store': { paramsTuple?: []; params?: {} }
     'api_users.store': { paramsTuple?: []; params?: {} }
     'api_users.rotate_key': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'api_invoices.store': { paramsTuple?: []; params?: {} }
+    'api_invoices.batch': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'users.store': { paramsTuple?: []; params?: {} }
     'users.rotate_key': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

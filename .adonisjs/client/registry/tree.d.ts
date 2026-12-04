@@ -18,6 +18,13 @@ export interface ApiDefinition {
     update: typeof routes['api_users.update']
     rotateKey: typeof routes['api_users.rotate_key']
   }
+  apiInvoices: {
+    store: typeof routes['api_invoices.store']
+    batch: typeof routes['api_invoices.batch']
+  }
+  apiExtractionFailures: {
+    index: typeof routes['api_extraction_failures.index']
+  }
   dashboard: typeof routes['dashboard']
   users: {
     index: typeof routes['users.index']

@@ -104,6 +104,13 @@ export function parseAccessKey(key: string): AccessKeyParts {
   }
 }
 
+/** 12345 -> "123.45" (decimal exato para colunas numeric). */
+export function centsToDecimal(cents: number): string {
+  const sign = cents < 0 ? '-' : ''
+  const abs = Math.abs(cents)
+  return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, '0')}`
+}
+
 export function normalizeNumber(text: string | null | undefined): string | null {
   const digits = digitsOnly(text)
   return digits ? String(Number(digits)) : null

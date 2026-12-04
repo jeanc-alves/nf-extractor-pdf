@@ -62,6 +62,24 @@ const routes = {
     tokens: [[0,"api"],[0,"users"],[1,"id"],[0,"api-key"]],
     types: placeholder as Registry['api_users.rotate_key']['types'],
   },
+  'api_invoices.store': {
+    methods: ["POST"],
+    pattern: '/api/invoices',
+    tokens: [[0,"api"],[0,"invoices"]],
+    types: placeholder as Registry['api_invoices.store']['types'],
+  },
+  'api_invoices.batch': {
+    methods: ["POST"],
+    pattern: '/api/invoices/batch',
+    tokens: [[0,"api"],[0,"invoices"],[0,"batch"]],
+    types: placeholder as Registry['api_invoices.batch']['types'],
+  },
+  'api_extraction_failures.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/extraction-failures',
+    tokens: [[0,"api"],[0,"extraction-failures"]],
+    types: placeholder as Registry['api_extraction_failures.index']['types'],
+  },
   'dashboard': {
     methods: ["GET","HEAD"],
     pattern: '/dashboard',

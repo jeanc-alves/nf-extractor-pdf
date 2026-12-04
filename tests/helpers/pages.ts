@@ -57,3 +57,8 @@ export function danfeCells(overrides: { key?: string | null; total?: string } = 
   if (key) cells.push([groupedKey(key), 347, 706, 191])
   return cells
 }
+
+/** Chave de 44 dígitos com o número da nota e o CNPJ do emitente escolhidos. */
+export function accessKeyFor(number: number, issuerDocument = ISSUER_CNPJ): string {
+  return `352609${issuerDocument}55001${String(number).padStart(9, '0')}1123456780`
+}

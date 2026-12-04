@@ -28,6 +28,110 @@ export class ApiKeySchema extends BaseModel {
   declare userId: number
 }
 
+export class ExtractionFailureSchema extends BaseModel {
+  static $columns = ['createdAt', 'docType', 'fileSha256', 'filename', 'id', 'missing', 'reason', 'updatedAt', 'uploadedBy'] as const
+  $columns = ExtractionFailureSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare docType: string | null
+  @column({ columnName: 'file_sha256' })
+  declare fileSha256: string
+  @column()
+  declare filename: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare missing: any | null
+  @column()
+  declare reason: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare uploadedBy: number
+}
+
+export class InvoiceInstallmentSchema extends BaseModel {
+  static $columns = ['amount', 'createdAt', 'dueDate', 'id', 'invoiceId', 'number', 'updatedAt'] as const
+  $columns = InvoiceInstallmentSchema.$columns
+  @column()
+  declare amount: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.date()
+  declare dueDate: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare invoiceId: number
+  @column()
+  declare number: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class InvoiceSchema extends BaseModel {
+  static $columns = ['accessKey', 'branchDocument', 'branchName', 'competenceDate', 'confidence', 'createdAt', 'discount', 'docType', 'fileSha256', 'id', 'invoiceNumber', 'issueDate', 'issuerId', 'series', 'sourceFilename', 'surcharge', 'totalAmount', 'updatedAt', 'uploadedBy', 'warnings'] as const
+  $columns = InvoiceSchema.$columns
+  @column()
+  declare accessKey: string | null
+  @column()
+  declare branchDocument: string | null
+  @column()
+  declare branchName: string | null
+  @column.date()
+  declare competenceDate: DateTime | null
+  @column()
+  declare confidence: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare discount: string | null
+  @column()
+  declare docType: string
+  @column({ columnName: 'file_sha256' })
+  declare fileSha256: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare invoiceNumber: string
+  @column.date()
+  declare issueDate: DateTime
+  @column()
+  declare issuerId: number
+  @column()
+  declare series: string | null
+  @column()
+  declare sourceFilename: string
+  @column()
+  declare surcharge: string | null
+  @column()
+  declare totalAmount: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare uploadedBy: number
+  @column()
+  declare warnings: any
+}
+
+export class IssuerSchema extends BaseModel {
+  static $columns = ['corporateName', 'createdAt', 'document', 'documentType', 'id', 'updatedAt'] as const
+  $columns = IssuerSchema.$columns
+  @column()
+  declare corporateName: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare document: string
+  @column()
+  declare documentType: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['active', 'createdAt', 'email', 'fullName', 'id', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns

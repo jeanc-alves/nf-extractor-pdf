@@ -1,3 +1,4 @@
+import { PDF_MAGIC } from '#enums/upload'
 import { inject } from '@adonisjs/core'
 import { detectDocType } from '#services/extraction/document_type_detector'
 import { parseDanfe } from '#services/extraction/danfe_parser'
@@ -27,6 +28,10 @@ interface DocumentGroup {
   type: DocType
   key: string | null
   first: PageText
+}
+
+function hasPdfSignature(bytes: Uint8Array): boolean {
+  return Buffer.from(bytes.subarray(0, PDF_MAGIC.length)).toString('latin1') === PDF_MAGIC
 }
 
 function accessKeyOf(page: PageText): string | null {
@@ -71,6 +76,8 @@ export default class InvoiceExtractor {
 
   /** Um resultado por nota encontrada no PDF; nunca tenta recuperar o que não foi lido. */
   async extract(bytes: Uint8Array): Promise<DocumentResult[]> {
+    if (!hasPdfSignature(bytes)) return [{ status: 'FAILED', reason: 'NAO_PDF' }]
+
     let pages: PageText[]
     try {
       pages = await this.pdf.extract(bytes)

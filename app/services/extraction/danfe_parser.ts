@@ -21,11 +21,6 @@ function money(page: PageText, label: TextItem | undefined): number | null {
   return parseMoneyToCents(page.valueBelow(label))
 }
 
-function sum(values: (number | null)[]): number | null {
-  const present = values.filter((value): value is number => value !== null)
-  return present.length > 0 ? present.reduce((a, b) => a + b, 0) : null
-}
-
 interface Recipient {
   name: string | null
   document: string | null
@@ -48,7 +43,6 @@ function parseRecipient(page: PageText): Recipient {
 interface Totals {
   total: number | null
   discount: number | null
-  surcharge: number | null
 }
 
 function parseTotals(page: PageText): Totals {
@@ -58,7 +52,6 @@ function parseTotals(page: PageText): Totals {
   return {
     total: at(/^valor total da nota$/),
     discount: at(/^desconto$/),
-    surcharge: sum([at(/^valor do frete$/), at(/^valor do seguro$/), at(/^outras desp/)]),
   }
 }
 
@@ -134,7 +127,8 @@ export function parseDanfe(page: PageText): ParsedInvoice {
     competenceDate: null,
     totalCents: totals.total,
     discountCents: totals.discount,
-    surchargeCents: totals.surcharge,
+    // A DANFE não tem campo de acréscimo: decisão do projeto é não derivar de frete/seguro/outras despesas.
+    surchargeCents: null,
     installments: parseInstallments(page),
   }
 }

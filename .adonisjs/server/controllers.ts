@@ -4,6 +4,8 @@
  */
 
 export const controllers = {
+  ApiExtractionFailures: () => import('#controllers/api_extraction_failures_controller'),
+  ApiInvoices: () => import('#controllers/api_invoices_controller'),
   ApiUsers: () => import('#controllers/api_users_controller'),
   Me: () => import('#controllers/me_controller'),
   Session: () => import('#controllers/session_controller'),

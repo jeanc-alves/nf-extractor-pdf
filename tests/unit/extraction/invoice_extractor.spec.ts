@@ -15,8 +15,9 @@ class FakePdf extends PdfJsTextExtractor {
   }
 }
 
-const run = (result: PageText[] | Error) =>
-  new InvoiceExtractor(new FakePdf(result)).extract(new Uint8Array())
+const PDF_BYTES = new TextEncoder().encode('%PDF-1.4 fake')
+const run = (result: PageText[] | Error, bytes = PDF_BYTES) =>
+  new InvoiceExtractor(new FakePdf(result)).extract(bytes)
 
 test.group('InvoiceExtractor', () => {
   test('a valid DANFE page becomes one EXTRACTED result with confidence OK', async ({ assert }) => {
@@ -30,6 +31,10 @@ test.group('InvoiceExtractor', () => {
 
   test('not a PDF, no text and unknown layout each report their own reason', async ({ assert }) => {
     assert.deepEqual(await run(new InvalidPdfError('x')), [{ status: 'FAILED', reason: 'NAO_PDF' }])
+    const notPdf = new TextEncoder().encode('hello, I am not a pdf')
+    assert.deepEqual(await run([pageOf(danfeCells())], notPdf), [
+      { status: 'FAILED', reason: 'NAO_PDF' },
+    ])
     assert.deepEqual(await run([pageOf([])]), [{ status: 'FAILED', reason: 'SEM_TEXTO' }])
 
     const unknown: Cell[] = [
