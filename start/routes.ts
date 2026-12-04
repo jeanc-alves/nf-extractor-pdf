@@ -15,13 +15,17 @@ router.on('/').renderInertia('home', {}).as('home')
 
 router
   .group(() => {
-    router.get('signup', [controllers.NewAccount, 'create'])
-    router.post('signup', [controllers.NewAccount, 'store'])
-
     router.get('login', [controllers.Session, 'create'])
     router.post('login', [controllers.Session, 'store'])
   })
   .use(middleware.guest())
+
+router
+  .group(() => {
+    router.get('me', [controllers.Me, 'show'])
+  })
+  .prefix('/api')
+  .use(middleware.apiToken())
 
 router
   .group(() => {

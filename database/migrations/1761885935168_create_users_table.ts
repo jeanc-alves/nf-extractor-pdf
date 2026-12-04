@@ -8,11 +8,15 @@ export default class extends BaseSchema {
       table.increments('id').notNullable()
       table.string('full_name').nullable()
       table.string('email', 254).notNullable().unique()
-      table.string('password').notNullable()
+      table.string('role', 16).notNullable().defaultTo('CONSUMER')
+      table.boolean('active').notNullable().defaultTo(true)
 
       table.timestamp('created_at').notNullable()
       table.timestamp('updated_at').nullable()
     })
+    this.schema.raw(
+      `ALTER TABLE ${this.tableName} ADD CONSTRAINT users_role_check CHECK (role IN ('ADMIN', 'CONSUMER'))`
+    )
   }
 
   async down() {

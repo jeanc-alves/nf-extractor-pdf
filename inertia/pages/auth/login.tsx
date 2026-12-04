@@ -1,11 +1,11 @@
 import AuthLayout from '~/layouts/auth'
-import { Form, Link } from '@adonisjs/inertia/react'
+import { Form } from '@adonisjs/inertia/react'
 
 export default function Login() {
   return (
     <>
-      <h1 className="auth__title">Welcome back</h1>
-      <p className="auth__sub">Sign in to continue building.</p>
+      <h1 className="auth__title">Extração de NF</h1>
+      <p className="auth__sub">Entre com seu e-mail e sua chave de API.</p>
 
       <Form route="session.store">
         {({ errors, processing }) => (
@@ -27,19 +27,19 @@ export default function Login() {
             </div>
 
             <div className="field">
-              <label className="field__label" htmlFor="password">
-                Password
+              <label className="field__label" htmlFor="apiKey">
+                Chave de API
               </label>
               <input
-                id="password"
-                name="password"
+                id="apiKey"
+                name="apiKey"
                 type="password"
                 className="field__input"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                aria-invalid={errors.password ? 'true' : 'false'}
+                autoComplete="off"
+                placeholder="nfx_…"
+                aria-invalid={errors.apiKey ? 'true' : 'false'}
               />
-              {errors.password && <span className="field__error">{errors.password}</span>}
+              {errors.apiKey && <span className="field__error">{errors.apiKey}</span>}
             </div>
 
             <button
@@ -48,18 +48,13 @@ export default function Login() {
               disabled={processing}
               style={{ marginTop: 4 }}
             >
-              {processing ? 'One moment…' : 'Sign in'}
+              {processing ? 'Aguarde…' : 'Entrar'}
             </button>
           </div>
         )}
       </Form>
 
-      <p className="auth__foot">
-        New here?{' '}
-        <Link route="new_account.create" className="il">
-          Create an account
-        </Link>
-      </p>
+      <p className="auth__foot">Sem acesso? Peça a um administrador.</p>
     </>
   )
 }

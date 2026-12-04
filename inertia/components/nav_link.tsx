@@ -32,7 +32,7 @@ export default function NavLink<Route extends LinkRoute>({
    * still checked against its route.
    */
   const href = (urlFor as (route: string, params?: unknown) => string)(
-    props.route,
+    props.route as string,
     props.routeParams
   )
   const path = url.split('?')[0]
