@@ -1,7 +1,7 @@
-import { PDF_MAGIC } from '#enums/upload'
 import { inject } from '@adonisjs/core'
 import logger from '@adonisjs/core/services/logger'
 import OcrTextExtractor, { OcrUnavailableError } from '#services/extraction/ocr_text_extractor'
+import { detectFileKind } from '#services/extraction/file_kind'
 import { detectDocType } from '#services/extraction/document_type_detector'
 import { parseDanfe } from '#services/extraction/danfe_parser'
 import { assess } from '#services/extraction/invoice_validator'
@@ -31,10 +31,6 @@ interface DocumentGroup {
   type: DocType
   key: string | null
   first: PageText
-}
-
-function hasPdfSignature(bytes: Uint8Array): boolean {
-  return Buffer.from(bytes.subarray(0, PDF_MAGIC.length)).toString('latin1') === PDF_MAGIC
 }
 
 function accessKeyOf(page: PageText): string | null {
@@ -105,7 +101,9 @@ export default class InvoiceExtractor {
    * o OCR local só entra, quando habilitado, para PDF sem texto, e a nota sai com ALERTA.
    */
   async extract(bytes: Uint8Array): Promise<DocumentResult[]> {
-    if (!hasPdfSignature(bytes)) return [{ status: 'FAILED', reason: 'NAO_PDF' }]
+    const kind = detectFileKind(bytes)
+    if (kind === 'image') return this.extractFromImage(bytes)
+    if (kind !== 'pdf') return [{ status: 'FAILED', reason: 'NAO_PDF' }]
 
     let pages: PageText[]
     try {
@@ -123,9 +121,17 @@ export default class InvoiceExtractor {
     return fromOcr ?? fromText
   }
 
+  /** Foto ou captura: não há camada de texto, então só o OCR (se habilitado) pode ler. */
+  private async extractFromImage(bytes: Uint8Array): Promise<DocumentResult[]> {
+    if (!OcrTextExtractor.isEnabled()) return [{ status: 'FAILED', reason: 'IMAGEM_SEM_OCR' }]
+    const recognized = await this.recognize(() => this.ocr.extractImage(bytes))
+    if (!recognized || textLengthOf(recognized) < MIN_TEXT_LENGTH) return NO_TEXT_RESULT
+    return this.evaluatePages(recognized).map(markAsOcr)
+  }
+
   /** OCR só para o que a camada de texto não leu; sem resultado melhor, vale o resultado do texto. */
   private async readByOcr(bytes: Uint8Array): Promise<DocumentResult[] | null> {
-    const recognized = await this.recognize(bytes)
+    const recognized = await this.recognize(() => this.ocr.extract(bytes))
     if (!recognized || textLengthOf(recognized) < MIN_TEXT_LENGTH) return null
     const results = this.evaluatePages(recognized)
     return isUnreadable(results) ? null : results.map(markAsOcr)
@@ -137,13 +143,13 @@ export default class InvoiceExtractor {
     return groups.map((group) => evaluate(group))
   }
 
-  private async recognize(bytes: Uint8Array): Promise<PageText[] | null> {
+  private async recognize(read: () => Promise<PageText[]>): Promise<PageText[] | null> {
     if (!OcrTextExtractor.isEnabled()) return null
     try {
-      return await this.ocr.extract(bytes)
+      return await read()
     } catch (error) {
       if (error instanceof OcrUnavailableError || error instanceof InvalidPdfError) {
-        logger.warn({ err: error }, 'OCR could not read the PDF; reporting SEM_TEXTO')
+        logger.warn({ err: error }, 'OCR could not read the file; reporting SEM_TEXTO')
         return null
       }
       throw error

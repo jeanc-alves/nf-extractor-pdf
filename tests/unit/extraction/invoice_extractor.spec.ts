@@ -29,6 +29,14 @@ class FakeOcr extends OcrTextExtractor {
   }
 
   override async extract(): Promise<PageText[]> {
+    return this.read()
+  }
+
+  override async extractImage(): Promise<PageText[]> {
+    return this.read()
+  }
+
+  private read(): PageText[] {
     this.calls++
     if (this.result instanceof Error) throw this.result
     return this.result
@@ -177,5 +185,51 @@ test.group('InvoiceExtractor OCR', () => {
     assert.closeTo(item.y, (3508 - 800) / (300 / 72), 0.01)
     assert.closeTo(item.width, 72, 0.01)
     assert.closeTo(item.size ?? 0, 24, 0.01)
+  })
+})
+
+test.group('InvoiceExtractor images', () => {
+  const PNG = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.alloc(32),
+  ])
+
+  test('an image with OCR off is reported, not guessed', async ({ assert }) => {
+    const ocr = new FakeOcr([pageOf(danfeCells())])
+    const results = await withOcrEnabled(false, () => run([], PNG, ocr))
+    assert.deepEqual(results, [{ status: 'FAILED', reason: 'IMAGEM_SEM_OCR' }])
+    assert.equal(ocr.calls, 0)
+  })
+
+  test('an image read by OCR becomes an ALERTA note flagged as OCR', async ({ assert }) => {
+    const ocr = new FakeOcr([pageOf(danfeCells())])
+    const [result] = await withOcrEnabled(true, () => run([], PNG, ocr))
+    assert.equal(result.status, 'EXTRACTED')
+    if (result.status === 'EXTRACTED') {
+      assert.equal(result.confidence, 'ALERTA')
+      assert.include(result.warnings, OCR_WARNING)
+    }
+  })
+
+  test('an image with no text, an unknown layout or an unreadable file stays a failure', async ({
+    assert,
+  }) => {
+    const noText = await withOcrEnabled(true, () => run([], PNG, new FakeOcr([pageOf([])])))
+    assert.deepEqual(noText, [{ status: 'FAILED', reason: 'SEM_TEXTO' }])
+
+    const screenshot = new FakeOcr([
+      pageOf([['Minhas compras e devolucoes de produtos pendentes de envio', 5, 5, 300]]),
+    ])
+    const layout = await withOcrEnabled(true, () => run([], PNG, screenshot))
+    assert.deepEqual(layout, [{ status: 'FAILED', reason: 'LAYOUT_NAO_RECONHECIDO' }])
+
+    const broken = new FakeOcr(new InvalidPdfError('bad image'))
+    const unreadable = await withOcrEnabled(true, () => run([], PNG, broken))
+    assert.deepEqual(unreadable, [{ status: 'FAILED', reason: 'SEM_TEXTO' }])
+  })
+
+  test('bytes that are neither PDF nor image are NAO_PDF', async ({ assert }) => {
+    const results = await run([], new TextEncoder().encode('just some text'))
+    assert.deepEqual(results, [{ status: 'FAILED', reason: 'NAO_PDF' }])
   })
 })

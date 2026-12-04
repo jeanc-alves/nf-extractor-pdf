@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import sharp from 'sharp'
 import db from '@adonisjs/lucid/services/db'
 import testUtils from '@adonisjs/core/services/test_utils'
 import ExtractionFailure from '#models/extraction_failure'
@@ -200,5 +201,32 @@ test.group('API /api/invoices upload', (group) => {
     response.assertStatus(201)
     assert.lengthOf(response.body().data, total)
     assert.lengthOf(await Invoice.all(), total)
+  })
+})
+
+test.group('API /api/invoices image upload', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+
+  test('an image is accepted by extension and content, and reported while OCR is off', async ({
+    client,
+    assert,
+  }) => {
+    const keys = new ApiKeyService()
+    const admin = await User.create({ email: 'img@example.com', role: Role.ADMIN })
+    const { token } = await keys.issue(admin)
+    const png = await sharp({
+      create: { width: 20, height: 20, channels: 3, background: '#ffffff' },
+    })
+      .png()
+      .toBuffer()
+
+    const response = await client
+      .post('/api/invoices')
+      .header(API_TOKEN_HEADER, token)
+      .file('file', png, { filename: 'nota.png' })
+
+    response.assertStatus(200)
+    assert.equal(response.body().data[0].notes[0].reason, 'IMAGEM_SEM_OCR')
+    assert.lengthOf(await Invoice.all(), 0)
   })
 })

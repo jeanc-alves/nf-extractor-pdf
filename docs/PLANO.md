@@ -97,3 +97,4 @@ Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + fil
 - [x] Extra (pedido do usuário): OCR local opcional (Tesseract via `tesseract.js` + `pdftoppm`), `OCR_ENABLED`, só quando a camada de texto
   não gera documento reconhecível; nota por OCR sempre `ALERTA` + `EXTRAIDO_POR_OCR`. Corpus: 87 -> 90 notas (sem OCR continua 87, sem
   regressão). Corrigido junto: CNPJ do emitente sem chave nunca pode ser o do destinatário. Limite de arquivos por envio removido.
+- [x] Extra (pedido do usuário): upload de imagem (JPG, PNG, WEBP, BMP) pelo mesmo OCR local; formato decidido pelo conteúdo; imagem normalizada a 300 dpi (`sharp`); `IMAGEM_SEM_OCR` quando o OCR está desligado. Limite real: qualidade da imagem (PNG 150 dpi 2/3 notas; JPG 100 dpi 0/3).

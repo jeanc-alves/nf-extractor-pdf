@@ -21,7 +21,7 @@ Cobertura sobre uma pasta de PDFs: `node ace nf:coverage <pasta>`; texto posicio
 
 ## OCR local (opcional)
 
-Para PDFs só de imagem (`SEM_TEXTO`) e para os que têm camada de texto sem layout reconhecível. Tudo roda na máquina (nenhum PDF sai dela): `pdftoppm` renderiza a página a 300 dpi e o Tesseract (`tesseract.js`, WASM) lê o texto com posição, que passa pelos mesmos parsers.
+Para PDFs só de imagem (`SEM_TEXTO`), para os que têm camada de texto sem layout reconhecível e para **imagens enviadas diretamente** (JPG, PNG, WEBP e BMP). Tudo roda na máquina (nenhum PDF sai dela): `pdftoppm` renderiza a página a 300 dpi e o Tesseract (`tesseract.js`, WASM) lê o texto com posição, que passa pelos mesmos parsers.
 
 ```bash
 sudo apt install poppler-utils                      # pdftoppm
@@ -31,7 +31,8 @@ mkdir -p tessdata && curl -L -o tessdata/por.traineddata \
 OCR_ENABLED=true
 ```
 
-- O OCR só entra quando a camada de texto não produz nenhum documento reconhecível; PDF com texto nunca passa por ele.
+- O OCR só entra quando a camada de texto não produz nenhum documento reconhecível; PDF com texto nunca passa por ele. Imagem não tem camada de texto, então só o OCR a lê; com `OCR_ENABLED=false` ela é recusada com o motivo `IMAGEM_SEM_OCR`.
+- Imagens são levadas à largura de uma A4 a 300 dpi (`sharp`), em tons de cinza e com a orientação EXIF corrigida. **A qualidade da imagem manda**: PNG a 150 dpi leu 2 de 3 notas de teste e JPG a 100 dpi leu 0 de 3; prefira capturas e fotos nítidas, retas e com pelo menos o equivalente a 150 dpi.
 - **Toda nota vinda de OCR sai com `confidence: ALERTA` e o aviso `EXTRAIDO_POR_OCR`**, porque OCR erra dígito. CNPJ, chave e soma das parcelas continuam sendo conferidos.
 - Sem `pdftoppm` ou sem o modelo, o PDF segue como `SEM_TEXTO` (com aviso no log).
 - Diagnóstico: `node ace nf:ocr-text <arquivo.pdf>` mostra o que o OCR leu, linha a linha.
@@ -60,13 +61,13 @@ Respostas de lista: `{ "data": [...], "metadata": { total, perPage, currentPage,
 | `POST /api/users`                     | cria usuário `{ email, fullName?, role }`; devolve a chave uma única vez       |
 | `PATCH /api/users/:id`                | altera `fullName`, `role`, `active`                                            |
 | `POST /api/users/:id/api-key`         | rotaciona a chave (a anterior é revogada)                                  |
-| `POST /api/invoices`                  | upload de um PDF, campo multipart `file`                                   |
-| `POST /api/invoices/batch`            | vários PDFs (sem limite de quantidade, 5 MB cada), campo multipart `files` |
+| `POST /api/invoices`                  | upload de um PDF ou imagem, campo multipart `file`                         |
+| `POST /api/invoices/batch`            | vários PDFs/imagens (sem limite de quantidade, 5 MB cada), campo `files`   |
 | `GET /api/extraction-failures`        | arquivos não extraídos, com motivo                                         |
 | `GET /api/coverage`                   | preenchimento por campo, por tipo, por confiança e falhas por motivo       |
 
 Resultado do upload, por arquivo: `{ filename, notes: [{ status, invoiceId?, confidence?, warnings?, reason?, missing? }] }`.
-`status`: `EXTRAIDO` (`201`), `NAO_EXTRAIDO` (`reason`: `NAO_PDF`, `SEM_TEXTO`, `LAYOUT_NAO_RECONHECIDO`, `CAMPOS_OBRIGATORIOS_AUSENTES`, `ARQUIVO_INVALIDO`) ou `DUPLICADO`. Um PDF com várias notas (uma chave de acesso cada) vira várias notas. Reenviar o mesmo arquivo, ou a mesma nota em outro arquivo, é idempotente (`DUPLICADO`): vale hash do arquivo, chave de acesso e (emitente, tipo, número, série).
+`status`: `EXTRAIDO` (`201`), `NAO_EXTRAIDO` (`reason`: `NAO_PDF` (nem PDF nem imagem), `IMAGEM_SEM_OCR`, `SEM_TEXTO`, `LAYOUT_NAO_RECONHECIDO`, `CAMPOS_OBRIGATORIOS_AUSENTES`, `ARQUIVO_INVALIDO`) ou `DUPLICADO`. Um PDF com várias notas (uma chave de acesso cada) vira várias notas. Reenviar o mesmo arquivo, ou a mesma nota em outro arquivo, é idempotente (`DUPLICADO`): vale hash do arquivo, chave de acesso e (emitente, tipo, número, série).
 
 ### ADMIN e CONSUMER
 

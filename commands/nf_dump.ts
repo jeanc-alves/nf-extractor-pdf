@@ -1,3 +1,4 @@
+import { UPLOAD_EXTENSIONS } from '#enums/upload'
 import InvoiceExtractor from '#services/extraction/invoice_extractor'
 import { BaseCommand, args } from '@adonisjs/core/ace'
 import type { CommandOptions } from '@adonisjs/core/types/ace'
@@ -15,7 +16,9 @@ export default class NfDump extends BaseCommand {
   async run() {
     const extractor = await this.app.container.make(InvoiceExtractor)
     const names = await readdir(this.directory)
-    const files = names.filter((name) => name.endsWith('.pdf')).sort((a, b) => a.localeCompare(b))
+    const files = names
+      .filter((name) => UPLOAD_EXTENSIONS.some((ext) => name.toLowerCase().endsWith(`.${ext}`)))
+      .sort((a, b) => a.localeCompare(b))
     for (const file of files) {
       const content = await readFile(join(this.directory, file))
       const bytes = new Uint8Array(content)

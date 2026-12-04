@@ -1,10 +1,10 @@
 import InvoiceIngestionService, { type FileOutcome } from '#services/invoice_ingestion_service'
-import { MAX_UPLOAD_FILE_SIZE } from '#enums/upload'
+import { MAX_UPLOAD_FILE_SIZE, UPLOAD_EXTENSIONS } from '#enums/upload'
 import { inject } from '@adonisjs/core'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import { readFile } from 'node:fs/promises'
 
-export const UPLOAD_OPTIONS = { size: MAX_UPLOAD_FILE_SIZE, extnames: ['pdf'] }
+export const UPLOAD_OPTIONS = { size: MAX_UPLOAD_FILE_SIZE, extnames: UPLOAD_EXTENSIONS }
 
 /** Processa arquivos recebidos em multipart; compartilhado pela API e pela página de upload. */
 @inject()

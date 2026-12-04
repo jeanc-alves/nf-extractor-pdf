@@ -2,6 +2,7 @@ export type DocType = 'DANFE' | 'NFCE' | 'NFSE'
 
 export type FailureReason =
   | 'NAO_PDF'
+  | 'IMAGEM_SEM_OCR'
   | 'SEM_TEXTO'
   | 'LAYOUT_NAO_RECONHECIDO'
   | 'CAMPOS_OBRIGATORIOS_AUSENTES'

@@ -73,15 +73,18 @@ function Dropzone() {
         onDrop={onDrop}
       >
         <CloudUpload className="dropzone__icon" size={38} />
-        <span className="dropzone__title">Arraste os PDFs aqui ou clique para escolher</span>
+        <span className="dropzone__title">
+          Arraste PDFs ou imagens aqui ou clique para escolher
+        </span>
         <span className="dropzone__hint">
-          Quantos arquivos quiser por envio, 5 MB cada. Notas já cadastradas são ignoradas.
+          PDF, JPG, PNG, WEBP ou BMP, quantos quiser por envio, 5 MB cada. Imagens exigem o OCR
+          ligado. Notas já cadastradas são ignoradas.
         </span>
         <input
           ref={input}
           name="files[]"
           type="file"
-          accept="application/pdf"
+          accept="application/pdf,image/png,image/jpeg,image/webp,image/bmp"
           multiple
           required
           onChange={sync}
@@ -181,8 +184,8 @@ function Results({ results }: { results: FileOutcome[] }) {
 export default function Upload({ results }: InertiaProps<{ results: FileOutcome[] | null }>) {
   return (
     <Page
-      title="Enviar PDFs"
-      description="Envie notas fiscais em PDF. O sistema lê o texto do arquivo e cadastra os dados."
+      title="Enviar notas fiscais"
+      description="Envie PDFs ou imagens de notas fiscais. O sistema lê o arquivo e cadastra os dados."
     >
       <section className="card">
         <Form route="upload.store" encType="multipart/form-data">

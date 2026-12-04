@@ -7,6 +7,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
+import sharp from 'sharp'
 import { createWorker, type Block } from 'tesseract.js'
 
 const run = promisify(execFile)
@@ -17,14 +18,16 @@ const SCALE = RENDER_DPI / PDF_POINTS_PER_INCH
 const DEFAULT_MAX_PAGES = 3
 const MIN_WORD_CONFIDENCE = 30
 const OCR_LANGUAGE = 'por'
-/** Altura da imagem no cabeçalho IHDR do PNG (inteiro de 32 bits depois da largura). */
-const PNG_HEIGHT_OFFSET = 20
+/** Largura de uma A4 em pontos; toda imagem é levada a essa largura a 300 dpi antes do OCR. */
+const A4_WIDTH_POINTS = 595.28
+const TARGET_WIDTH_PX = Math.round(A4_WIDTH_POINTS * SCALE)
+
+interface OcrPage {
+  image: Buffer
+  height: number
+}
 
 export class OcrUnavailableError extends Error {}
-
-function pngHeight(png: Buffer): number {
-  return png.readUInt32BE(PNG_HEIGHT_OFFSET)
-}
 
 /** Converte palavras em pixels (origem no topo) para trechos em pontos PDF (origem embaixo). */
 export function wordsToItems(blocks: Block[], imageHeight: number): TextItem[] {
@@ -62,10 +65,40 @@ export default class OcrTextExtractor implements PdfTextExtractor {
     const workDir = await mkdtemp(join(tmpdir(), 'nf-ocr-'))
     try {
       const images = await this.render(bytes, workDir)
-      return await this.recognize(images)
+      const pages = await Promise.all(images.map((image) => this.measure(image)))
+      return await this.recognize(pages)
     } finally {
       await rm(workDir, { recursive: true, force: true })
     }
+  }
+
+  /** Foto ou captura de nota fiscal (PNG, JPEG, WEBP, BMP): sem renderizar, direto no Tesseract. */
+  async extractImage(bytes: Uint8Array): Promise<PageText[]> {
+    return this.recognize([await this.prepare(bytes)])
+  }
+
+  /**
+   * O Tesseract rende melhor perto de 300 dpi: leva a imagem à largura de uma A4 nessa
+   * resolução (amplia capturas pequenas), corrige a orientação EXIF e normaliza o contraste.
+   */
+  private async prepare(bytes: Uint8Array): Promise<OcrPage> {
+    try {
+      const { data, info } = await sharp(bytes)
+        .rotate()
+        .resize({ width: TARGET_WIDTH_PX, kernel: 'lanczos3' })
+        .greyscale()
+        .normalise()
+        .png()
+        .toBuffer({ resolveWithObject: true })
+      return { image: data, height: info.height }
+    } catch (error) {
+      throw new InvalidPdfError('The image could not be read for OCR', { cause: error })
+    }
+  }
+
+  private async measure(image: Buffer): Promise<OcrPage> {
+    const { height } = await sharp(image).metadata()
+    return { image, height: height ?? 0 }
   }
 
   private async render(bytes: Uint8Array, workDir: string): Promise<Buffer[]> {
@@ -93,7 +126,7 @@ export default class OcrTextExtractor implements PdfTextExtractor {
     return Promise.all(names.map((name) => readFile(join(workDir, name))))
   }
 
-  private async recognize(images: Buffer[]): Promise<PageText[]> {
+  private async recognize(pages: OcrPage[]): Promise<PageText[]> {
     const langPath = env.get('OCR_LANG_PATH') ?? app.makePath('tessdata')
     const worker = await createWorker(OCR_LANGUAGE, 1, {
       langPath,
@@ -101,12 +134,12 @@ export default class OcrTextExtractor implements PdfTextExtractor {
       cachePath: langPath,
     })
     try {
-      const pages: PageText[] = []
-      for (const image of images) {
+      const recognized: PageText[] = []
+      for (const { image, height } of pages) {
         const { data } = await worker.recognize(image, {}, { blocks: true })
-        pages.push(new PageText(wordsToItems(data.blocks ?? [], pngHeight(image))))
+        recognized.push(new PageText(wordsToItems(data.blocks ?? [], height)))
       }
-      return pages
+      return recognized
     } finally {
       await worker.terminate()
     }

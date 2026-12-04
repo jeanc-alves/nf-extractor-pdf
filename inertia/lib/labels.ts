@@ -7,7 +7,8 @@ export const DOC_TYPE_LABELS: Record<string, string> = {
 }
 
 export const FAILURE_LABELS: Record<string, string> = {
-  NAO_PDF: 'Não é um PDF',
+  NAO_PDF: 'Formato não suportado',
+  IMAGEM_SEM_OCR: 'Imagem recebida, mas o OCR está desligado',
   SEM_TEXTO: 'PDF sem texto (imagem)',
   LAYOUT_NAO_RECONHECIDO: 'Layout não reconhecido',
   CAMPOS_OBRIGATORIOS_AUSENTES: 'Campos obrigatórios ausentes',
