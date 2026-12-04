@@ -26,11 +26,14 @@ function toRecord(rows: { key: string; total: string | number }[]): Record<strin
 export default class CoverageService {
   /** Preenchimento de cada campo sobre as notas gravadas; colunas vêm de lista fixa, nunca da requisição. */
   async report(): Promise<CoverageReport> {
-    const selects = Object.entries(FIELDS).map(([name, column]) => `COUNT(${column}) AS "${name}"`)
-    const totals = await db.rawQuery(
-      `SELECT COUNT(*) AS total, ${selects.join(', ')} FROM invoices JOIN issuers ON issuers.id = invoices.issuer_id`
-    )
-    const row = totals.rows[0] as Record<string, string>
+    const totals = db
+      .from('invoices')
+      .join('issuers', 'issuers.id', 'invoices.issuer_id')
+      .count('* as total')
+    for (const [name, column] of Object.entries(FIELDS)) {
+      totals.count({ [name]: column })
+    }
+    const [row] = (await totals) as Record<string, string>[]
     const total = Number(row.total)
 
     const [docTypes, confidences, failures] = await Promise.all([

@@ -28,7 +28,7 @@ export default class NfCoverage extends BaseCommand {
   async run() {
     const extractor = await this.app.container.make(InvoiceExtractor)
     const names = await readdir(this.directory)
-    const files = names.filter((name) => name.endsWith('.pdf')).sort()
+    const files = names.filter((name) => name.endsWith('.pdf')).sort((a, b) => a.localeCompare(b))
     const results: { file: string; results: DocumentResult[] }[] = []
     for (const file of files) {
       const content = await readFile(join(this.directory, file))

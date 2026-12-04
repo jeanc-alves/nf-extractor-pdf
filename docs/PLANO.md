@@ -89,5 +89,8 @@ Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + fil
   Inertia (`/invoices`, `/invoices/:id`, `/upload`, `/extraction-failures`, `/coverage`). Filtros GET tratam campo vazio como não informado.
   `/dashboard` redireciona para `/invoices`. CONSUMER lê notas e CSV; upload, falhas, cobertura e usuários são ADMIN. 71 testes, type-check e
   lint verdes. Corpus reenviado no banco de dev: 86 notas, 0 alertas, 7 falhas. **Ressalva: as telas React não foram abertas no navegador**
-  (login por Playwright não executado); a verificação visual fica para a fase 6 (e2e).
-- [ ] Fase 6: e2e, revisão Sonar manual, README.
+  (login por Playwright não executado); resolvido na fase 6 (e2e no navegador).
+- [x] Fase 6: e2e no navegador (Japa + Playwright, `tests/browser`): ADMIN envia PDF e vê nota na lista e no detalhe; CONSUMER não vê
+  Upload/Usuários e recebe 403 em `/upload`; chave errada fica no login. Revisão Sonar manual do diff: corrigidos S2077 (SQL com template em
+  `coverage_service`, agora query builder), S1125 e S2871; sem ternário aninhado, `var`, `Math.random`, `key` por índice nem `new` de service.
+  README com setup e especificação da API. 74 testes, type-check e lint verdes.

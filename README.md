@@ -1,0 +1,83 @@
+# Extração de dados de notas fiscais
+
+API REST (AdonisJS 7 + PostgreSQL) que lê PDFs de notas fiscais, extrai os dados da **camada de texto** do PDF e os persiste separados por CNPJ/CPF do emitente. Inclui páginas Inertia/React para validar os dados. Plano, decisões e critérios de aceite: [`PLANO.md`](PLANO.md).
+
+**Escopo deliberado:** só o que o parser consegue ler. Sem OCR, sem IA, sem fallback: PDF só de imagem (`SEM_TEXTO`) ou de layout desconhecido (`LAYOUT_NAO_RECONHECIDO`) vira falha registrada, nunca nota.
+
+## Executar
+
+Requisitos: Node 24 (versão testada), PostgreSQL (papel `nf_extractor`, bancos `nf_extractor` e `nf_extractor_test`).
+
+```bash
+cp .env.example .env            # preencha APP_KEY (node ace generate:key) e DB_PASSWORD
+npm install
+node ace migration:run
+node ace user:create-admin admin@exemplo.com --name Administrador   # a chave aparece uma única vez
+npm run dev
+```
+
+Testes: `node ace test` (unit, functional e browser/Playwright, sempre em PostgreSQL). Qualidade: `npm run lint` e `npm run typecheck`.
+Cobertura sobre uma pasta de PDFs: `node ace nf:coverage <pasta>`; texto posicional de cada PDF: `node ace nf:dump <pasta>`.
+
+## Autenticação e perfis
+
+Header `x-api-token: nfx_<12hex>_<64hex>` em todas as rotas `/api`. Sem token ou token inválido/revogado: `401`; perfil sem permissão: `403`.
+
+| Perfil     | Permissões                                                        |
+| ---------- | ----------------------------------------------------------------- |
+| `ADMIN`    | tudo: usuários, upload, falhas, cobertura e consultas              |
+| `CONSUMER` | somente leitura: notas, CSV e emitentes                            |
+
+A chave é de **visualização única**: só aparece na resposta que a cria ou rotaciona (`Cache-Control: no-store`); no banco fica apenas o hash SHA-256. Rotacionar revoga a anterior. Um ADMIN não altera o próprio perfil nem a própria situação.
+
+## Endpoints
+
+Respostas de lista: `{ "data": [...], "metadata": { total, perPage, currentPage, lastPage } }`. Valores monetários são strings decimais exatas (`"152.50"`); datas em `YYYY-MM-DD`. Erros de validação: `422`.
+
+### ADMIN
+
+| Método e rota                         | Descrição                                                                 |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| `GET /api/users`, `GET /api/users/:id` | lista (paginada) e detalhe                                                |
+| `POST /api/users`                     | cria usuário `{ email, fullName?, role }`; devolve a chave uma única vez       |
+| `PATCH /api/users/:id`                | altera `fullName`, `role`, `active`                                            |
+| `POST /api/users/:id/api-key`         | rotaciona a chave (a anterior é revogada)                                  |
+| `POST /api/invoices`                  | upload de um PDF, campo multipart `file`                                   |
+| `POST /api/invoices/batch`            | até 20 PDFs (5 MB cada), campo multipart `files`                           |
+| `GET /api/extraction-failures`        | arquivos não extraídos, com motivo                                         |
+| `GET /api/coverage`                   | preenchimento por campo, por tipo, por confiança e falhas por motivo       |
+
+Resultado do upload, por arquivo: `{ filename, notes: [{ status, invoiceId?, confidence?, warnings?, reason?, missing? }] }`.
+`status`: `EXTRAIDO` (`201`), `NAO_EXTRAIDO` (`reason`: `NAO_PDF`, `SEM_TEXTO`, `LAYOUT_NAO_RECONHECIDO`, `CAMPOS_OBRIGATORIOS_AUSENTES`, `ARQUIVO_INVALIDO`) ou `DUPLICADO`. Um PDF com várias notas (uma chave de acesso cada) vira várias notas. Reenviar o mesmo arquivo, ou a mesma nota em outro arquivo, é idempotente (`DUPLICADO`): vale hash do arquivo, chave de acesso e (emitente, tipo, número, série).
+
+### ADMIN e CONSUMER
+
+| Método e rota                               | Descrição                                                    |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| `GET /api/me`                               | usuário da chave                                             |
+| `GET /api/invoices`                         | notas, com filtros, ordenação e paginação                    |
+| `GET /api/invoices/:id`                     | nota com emitente e parcelas                                 |
+| `GET /api/invoices/export`                  | CSV (UTF-8 com BOM, até 10 000 linhas) da mesma filtragem    |
+| `GET /api/issuers`                          | emitentes (`q`, `page`, `perPage`) com contagem de notas     |
+| `GET /api/issuers/:document/invoices`       | notas de um emitente, por CNPJ/CPF só com dígitos            |
+
+Filtros de `/api/invoices`: `issuer` (nome ou CNPJ/CPF), `branch`, `number`, `docType` (`DANFE`/`NFCE`/`NFSE`), `confidence` (`OK`/`ALERTA`), `issueFrom`, `issueTo`, `minAmount`, `maxAmount`, `sort` (`issueDate`, `totalAmount`, `invoiceNumber`, `createdAt`), `direction`, `page`, `perPage` (máx. 100).
+
+## Campos extraídos
+
+| Campo                  | Origem                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| fornecedor / razão social | emitente                                                                  |
+| CNPJ/CPF               | emitente (chave de acesso na DANFE); separa as notas por emitente           |
+| filial                 | nome e CNPJ do destinatário (DANFE) ou tomador (NFS-e)                       |
+| número, série          | chave de acesso (DANFE) ou rótulos do documento                             |
+| data de emissão        | rótulo de emissão                                                            |
+| data de competência    | só NFS-e; `null` nos demais tipos                                            |
+| valor total, desconto  | rótulos "Valor total da nota" e "Desconto"                                   |
+| acréscimo              | `null` na DANFE (não há campo; não se deriva de frete/seguro/outras despesas) |
+
+`confidence` é `ALERTA` quando algo não confere (CNPJ/CPF com dígito inválido, CNPJ ou número divergente da chave, soma das parcelas diferente do total); os motivos ficam em `warnings`.
+
+## Páginas
+
+Login por e-mail + chave. `/invoices` (filtros, ordenação, CSV) e `/invoices/:id` para os dois perfis; `/upload`, `/extraction-failures`, `/coverage` e `/users` só para ADMIN.

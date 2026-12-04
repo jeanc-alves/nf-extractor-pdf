@@ -15,7 +15,7 @@ export default class NfDump extends BaseCommand {
   async run() {
     const extractor = await this.app.container.make(InvoiceExtractor)
     const names = await readdir(this.directory)
-    const files = names.filter((name) => name.endsWith('.pdf')).sort()
+    const files = names.filter((name) => name.endsWith('.pdf')).sort((a, b) => a.localeCompare(b))
     for (const file of files) {
       const content = await readFile(join(this.directory, file))
       const bytes = new Uint8Array(content)

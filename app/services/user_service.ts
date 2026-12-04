@@ -39,7 +39,7 @@ export default class UserService {
 
   private assertCanChange(actor: User, target: User, data: UpdateUserData) {
     const losesAdmin = target.isAdmin && data.role !== undefined && data.role !== Role.ADMIN
-    const deactivates = target.active && data.active === false
+    const deactivates = target.active && data.active !== undefined && !data.active
     if (!losesAdmin && !deactivates) return
 
     // Quem altera é sempre um ADMIN ativo; impedir a mudança em si mesmo
