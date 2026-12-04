@@ -8,7 +8,6 @@ import User from '#models/user'
 import ApiKeyService from '#services/api_key_service'
 import { Role, type RoleName } from '#enums/role'
 import { API_TOKEN_HEADER } from '#enums/api_token'
-import { MAX_BATCH_FILES } from '#enums/upload'
 import { pdfBytes, restorePdf, useFakePdf } from '#tests/helpers/fake_pdf'
 import { ISSUER_CNPJ } from '#tests/helpers/pages'
 
@@ -164,7 +163,10 @@ test.group('API /api/invoices upload', (group) => {
     assert.lengthOf(await Invoice.all(), 2)
   })
 
-  test('rejects wrong extension and out-of-range file counts', async ({ client, assert }) => {
+  test('rejects wrong extension and empty or oversized single uploads', async ({
+    client,
+    assert,
+  }) => {
     const admin = await actor('a@example.com', Role.ADMIN)
 
     const wrongExt = await client
@@ -178,12 +180,25 @@ test.group('API /api/invoices upload', (group) => {
     const none = await client.post('/api/invoices').header(API_TOKEN_HEADER, admin.token)
     none.assertStatus(422)
 
-    const tooMany = client.post('/api/invoices/batch').header(API_TOKEN_HEADER, admin.token)
-    for (let i = 0; i <= MAX_BATCH_FILES; i++) {
-      tooMany.file('files', pdfBytes(`N:${i + 1}`), { filename: `f${i}.pdf` })
-    }
-    const rejected = await tooMany
-    rejected.assertStatus(422)
+    const twoInSingle = await client
+      .post('/api/invoices')
+      .header(API_TOKEN_HEADER, admin.token)
+      .file('file', pdfBytes('N:1'), { filename: 'a.pdf' })
+      .file('file', pdfBytes('N:2'), { filename: 'b.pdf' })
+    twoInSingle.assertStatus(422)
     assert.lengthOf(await Invoice.all(), 0)
+  })
+
+  test('a batch has no limit on the number of files', async ({ client, assert }) => {
+    const admin = await actor('a@example.com', Role.ADMIN)
+    const total = 45
+    const request = client.post('/api/invoices/batch').header(API_TOKEN_HEADER, admin.token)
+    for (let i = 1; i <= total; i++) {
+      request.file('files', pdfBytes(`N:${i}`), { filename: `f${i}.pdf` })
+    }
+    const response = await request
+    response.assertStatus(201)
+    assert.lengthOf(response.body().data, total)
+    assert.lengthOf(await Invoice.all(), total)
   })
 })

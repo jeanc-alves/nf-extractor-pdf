@@ -43,7 +43,7 @@ Respostas de lista: `{ "data": [...], "metadata": { total, perPage, currentPage,
 | `PATCH /api/users/:id`                | altera `fullName`, `role`, `active`                                            |
 | `POST /api/users/:id/api-key`         | rotaciona a chave (a anterior é revogada)                                  |
 | `POST /api/invoices`                  | upload de um PDF, campo multipart `file`                                   |
-| `POST /api/invoices/batch`            | até 20 PDFs (5 MB cada), campo multipart `files`                           |
+| `POST /api/invoices/batch`            | vários PDFs (sem limite de quantidade, 5 MB cada), campo multipart `files` |
 | `GET /api/extraction-failures`        | arquivos não extraídos, com motivo                                         |
 | `GET /api/coverage`                   | preenchimento por campo, por tipo, por confiança e falhas por motivo       |
 

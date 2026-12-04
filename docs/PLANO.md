@@ -81,7 +81,7 @@ Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + fil
   - Pendente de decisão: definição de **acréscimo** na DANFE (hoje = frete + seguro + outras despesas acessórias).
 - [x] Fase 4 (upload e persistência): tabelas `issuers`, `invoices` (dinheiro em `numeric`, índice único por emitente+tipo+número+série
   e por chave de acesso), `invoice_installments`, `extraction_failures` (única por hash+motivo). `POST /api/invoices` (1 PDF, campo `file`),
-  `POST /api/invoices/batch` (até 20, campo `files`, 5 MB cada) e `GET /api/extraction-failures`, todos ADMIN. Idempotência por hash do arquivo,
+  `POST /api/invoices/batch` (sem limite de quantidade, campo `files`, 5 MB cada) e `GET /api/extraction-failures`, todos ADMIN. Idempotência por hash do arquivo,
   chave de acesso e emitente+número+série (`DUPLICADO`). Tipo do arquivo conferido pelo conteúdo (`ARQUIVO_INVALIDO`) e por `%PDF-` (`NAO_PDF`).
   Acréscimo da DANFE = `null` (decisão do usuário). **E2E com o extrator real: 86 notas, 62 emitentes, 14 parcelas, 0 alertas, 7 falhas;
   reenvio de tudo = 100% `DUPLICADO`.** 57 testes, type-check e lint verdes.

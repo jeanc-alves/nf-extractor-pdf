@@ -44,7 +44,7 @@ function countStatus(results: FileOutcome[], status: NoteOutcome['status']): num
   )
 }
 
-function Dropzone({ maxFiles }: { maxFiles: number }) {
+function Dropzone() {
   const input = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<File[]>([])
   const [dragging, setDragging] = useState(false)
@@ -59,8 +59,6 @@ function Dropzone({ maxFiles }: { maxFiles: number }) {
       sync()
     }
   }
-
-  const tooMany = files.length > maxFiles
 
   return (
     <>
@@ -77,7 +75,7 @@ function Dropzone({ maxFiles }: { maxFiles: number }) {
         <CloudUpload className="dropzone__icon" size={38} />
         <span className="dropzone__title">Arraste os PDFs aqui ou clique para escolher</span>
         <span className="dropzone__hint">
-          Até {maxFiles} arquivos por envio, 5 MB cada. Notas já cadastradas são ignoradas.
+          Quantos arquivos quiser por envio, 5 MB cada. Notas já cadastradas são ignoradas.
         </span>
         <input
           ref={input}
@@ -92,8 +90,8 @@ function Dropzone({ maxFiles }: { maxFiles: number }) {
 
       {files.length > 0 && (
         <ul className="filelist">
-          {files.map((file, index) => (
-            <li key={`${file.name}-${index}`}>
+          {files.map((file) => (
+            <li key={`${file.name}-${file.size}-${file.lastModified}`}>
               <span>{file.name}</span>
               <span>{formatSize(file.size)}</span>
             </li>
@@ -102,12 +100,12 @@ function Dropzone({ maxFiles }: { maxFiles: number }) {
       )}
 
       <div className="upload-bar">
-        <span className="stat__hint" style={{ color: tooMany ? 'var(--danger)' : undefined }}>
+        <span className="stat__hint">
           {files.length === 0
             ? 'Nenhum arquivo selecionado'
-            : `${files.length} arquivo(s) selecionado(s)${tooMany ? ` (máximo ${maxFiles})` : ''}`}
+            : `${files.length} arquivo(s) selecionado(s)`}
         </span>
-        <button type="submit" className="btn btn--primary" disabled={files.length === 0 || tooMany}>
+        <button type="submit" className="btn btn--primary" disabled={files.length === 0}>
           Enviar e extrair
         </button>
       </div>
@@ -180,10 +178,7 @@ function Results({ results }: { results: FileOutcome[] }) {
   )
 }
 
-export default function Upload({
-  results,
-  maxFiles,
-}: InertiaProps<{ results: FileOutcome[] | null; maxFiles: number }>) {
+export default function Upload({ results }: InertiaProps<{ results: FileOutcome[] | null }>) {
   return (
     <Page
       title="Enviar PDFs"
@@ -193,7 +188,7 @@ export default function Upload({
         <Form route="upload.store" encType="multipart/form-data">
           {({ processing }) => (
             <>
-              <Dropzone maxFiles={maxFiles} />
+              <Dropzone />
               {processing && (
                 <p className="stat__hint" style={{ marginTop: 12 }}>
                   <Loader2 size={14} className="spin" /> Processando os arquivos…

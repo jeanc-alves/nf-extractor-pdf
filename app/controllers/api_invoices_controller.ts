@@ -1,4 +1,3 @@
-import { MAX_BATCH_FILES } from '#enums/upload'
 import UploadProcessor, { UPLOAD_OPTIONS } from '#services/upload_processor'
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -9,19 +8,24 @@ export default class ApiInvoicesController {
 
   /** Um PDF no campo `file`. */
   store(ctx: HttpContext) {
-    return this.upload(ctx, 'file', 1)
+    return this.upload(ctx, 'file', true)
   }
 
   /** Vários PDFs no campo `files`. */
   batch(ctx: HttpContext) {
-    return this.upload(ctx, 'files', MAX_BATCH_FILES)
+    return this.upload(ctx, 'files', false)
   }
 
-  private async upload({ request, response, apiUser }: HttpContext, field: string, max: number) {
+  private async upload(
+    { request, response, apiUser }: HttpContext,
+    field: string,
+    single: boolean
+  ) {
     const files = request.files(field, UPLOAD_OPTIONS)
-    if (files.length === 0 || files.length > max) {
+    if (files.length === 0 || (single && files.length > 1)) {
+      const expected = single ? 'exactly one PDF file' : 'at least one PDF file'
       return response.unprocessableEntity({
-        errors: [{ field, message: `Send between 1 and ${max} PDF file(s) in "${field}"` }],
+        errors: [{ field, message: `Send ${expected} in "${field}"` }],
       })
     }
 
