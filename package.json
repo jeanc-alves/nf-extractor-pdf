@@ -88,7 +88,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "reflect-metadata": "^0.2.2",
-    "sonner": "^2.0.8"
+    "sonner": "^2.0.8",
+    "tesseract.js": "^7.0.0"
   },
   "hotHook": {
     "boundaries": [

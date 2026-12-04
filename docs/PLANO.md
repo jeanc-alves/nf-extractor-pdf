@@ -94,3 +94,6 @@ Páginas Inertia: `/login`, `/users` (ADMIN), `/invoices` (tabela paginada + fil
   Upload/Usuários e recebe 403 em `/upload`; chave errada fica no login. Revisão Sonar manual do diff: corrigidos S2077 (SQL com template em
   `coverage_service`, agora query builder), S1125 e S2871; sem ternário aninhado, `var`, `Math.random`, `key` por índice nem `new` de service.
   README com setup e especificação da API. 74 testes, type-check e lint verdes.
+- [x] Extra (pedido do usuário): OCR local opcional (Tesseract via `tesseract.js` + `pdftoppm`), `OCR_ENABLED`, só quando a camada de texto
+  não gera documento reconhecível; nota por OCR sempre `ALERTA` + `EXTRAIDO_POR_OCR`. Corpus: 87 -> 90 notas (sem OCR continua 87, sem
+  regressão). Corrigido junto: CNPJ do emitente sem chave nunca pode ser o do destinatário. Limite de arquivos por envio removido.

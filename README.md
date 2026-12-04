@@ -2,7 +2,7 @@
 
 API REST (AdonisJS 7 + PostgreSQL) que lê PDFs de notas fiscais, extrai os dados da **camada de texto** do PDF e os persiste separados por CNPJ/CPF do emitente. Inclui páginas Inertia/React para validar os dados. Plano, decisões e critérios de aceite: [`PLANO.md`](PLANO.md).
 
-**Escopo deliberado:** só o que o parser consegue ler. Sem OCR, sem IA, sem fallback: PDF só de imagem (`SEM_TEXTO`) ou de layout desconhecido (`LAYOUT_NAO_RECONHECIDO`) vira falha registrada, nunca nota.
+**Escopo deliberado:** só o que o parser consegue ler. Sem IA e sem heurística para exceções. A camada de texto é sempre a primeira escolha; PDF de layout desconhecido (`LAYOUT_NAO_RECONHECIDO`) vira falha registrada, nunca nota. Para PDF que é só imagem existe um **OCR local opcional** (seção abaixo), desligado por padrão.
 
 ## Executar
 
@@ -18,6 +18,24 @@ npm run dev
 
 Testes: `node ace test` (unit, functional e browser/Playwright, sempre em PostgreSQL). Qualidade: `npm run lint` e `npm run typecheck`.
 Cobertura sobre uma pasta de PDFs: `node ace nf:coverage <pasta>`; texto posicional de cada PDF: `node ace nf:dump <pasta>`.
+
+## OCR local (opcional)
+
+Para PDFs só de imagem (`SEM_TEXTO`) e para os que têm camada de texto sem layout reconhecível. Tudo roda na máquina (nenhum PDF sai dela): `pdftoppm` renderiza a página a 300 dpi e o Tesseract (`tesseract.js`, WASM) lê o texto com posição, que passa pelos mesmos parsers.
+
+```bash
+sudo apt install poppler-utils                      # pdftoppm
+mkdir -p tessdata && curl -L -o tessdata/por.traineddata \
+  https://github.com/tesseract-ocr/tessdata_fast/raw/main/por.traineddata
+# em .env:
+OCR_ENABLED=true
+```
+
+- O OCR só entra quando a camada de texto não produz nenhum documento reconhecível; PDF com texto nunca passa por ele.
+- **Toda nota vinda de OCR sai com `confidence: ALERTA` e o aviso `EXTRAIDO_POR_OCR`**, porque OCR erra dígito. CNPJ, chave e soma das parcelas continuam sendo conferidos.
+- Sem `pdftoppm` ou sem o modelo, o PDF segue como `SEM_TEXTO` (com aviso no log).
+- Diagnóstico: `node ace nf:ocr-text <arquivo.pdf>` mostra o que o OCR leu, linha a linha.
+- No corpus de 94 PDFs: 87 extraídos sem OCR e 90 com OCR (3 `ALERTA`). Continuam fora: 2 capturas de tela de compra e 1 cartão-presente (não são notas) e 1 NFS-e cujo total o OCR separa em duas linhas.
 
 ## Autenticação e perfis
 

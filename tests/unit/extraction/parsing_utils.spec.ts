@@ -58,4 +58,19 @@ test.group('parsing_utils', () => {
     assert.equal(normalize('NOME / RAZÃO SOCIAL:'), 'nome/razao social')
     assert.equal(normalizeNumber('000.009.197'), '9197')
   })
+
+  test('finds an access key printed with separators (as OCR reads the formatted code)', ({
+    assert,
+  }) => {
+    const formatted = ACCESS_KEY.replace(
+      /^(\d{2})(\d{4})(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})(.*)$/,
+      '$1-$2-$3.$4.$5/$6-$7-$8'
+    )
+    assert.equal(findAccessKey(`CHAVE ${formatted} Nº 000.000.123`), ACCESS_KEY)
+    assert.isNull(findAccessKey('Nº 000.000.123 SÉRIE 1 2026-09-02 14:03:11'))
+  })
+
+  test('accepts a comma where OCR misread the dot of a CNPJ', ({ assert }) => {
+    assert.equal(findDocument('CNPJ 60,409.738/0001-39'), '60409738000139')
+  })
 })

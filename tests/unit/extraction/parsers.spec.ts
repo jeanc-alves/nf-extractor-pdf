@@ -164,3 +164,34 @@ test.group('document detection and assessment', () => {
     ])
   })
 })
+
+test.group('DANFE parser on a cropped image (no receipt strip, no access key)', () => {
+  const withoutStripAndKey = (emitterCells: Cell[]): Cell[] => [
+    ...danfeCells({ key: null }).filter(([text]) => !text.startsWith('RECEBEMOS')),
+    ['Econduta Ltda', 24, 758],
+    ...emitterCells,
+  ]
+
+  test('reads the issuer name beside DANFE and the issuer CNPJ above the recipient', ({
+    assert,
+  }) => {
+    const page = pageOf(
+      withoutStripAndKey([
+        ['CNPJ.', 382, 700, 20],
+        [ISSUER_CNPJ_FORMATTED, 382, 691, 72],
+      ])
+    )
+    const invoice = parseDanfe(page)
+    assert.equal(invoice.issuerName, 'Econduta Ltda')
+    assert.equal(invoice.issuerDocument, ISSUER_CNPJ)
+    assert.equal(invoice.branchDocument, '03404018001542')
+  })
+
+  test('never takes the recipient CNPJ as the issuer when the issuer CNPJ was not read', ({
+    assert,
+  }) => {
+    const invoice = parseDanfe(pageOf(withoutStripAndKey([])))
+    assert.isNull(invoice.issuerDocument)
+    assert.equal(invoice.branchDocument, '03404018001542')
+  })
+})

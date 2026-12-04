@@ -1,7 +1,8 @@
 const MONEY_PATTERN = /^(?:R\$\s*)?-?\d{1,3}(?:\.\d{3})*,\d{2}$|^(?:R\$\s*)?-?\d+,\d{2}$/
 const DOT_DECIMAL_MONEY = /^\d+\.\d{2}$/
 const DATE_PATTERN = /(\d{2})[/-](\d{2})[/-](\d{4})/
-const CNPJ_FORMAT = /\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/
+/** O ponto pode vir como vírgula no OCR; o dígito verificador é conferido depois (ALERTA se inválido). */
+const CNPJ_FORMAT = /\d{2}[.,]\d{3}[.,]\d{3}\/\d{4}-\d{2}/
 const CPF_FORMAT = /\d{3}\.\d{3}\.\d{3}-\d{2}/
 
 export function normalize(text: string): string {
@@ -88,12 +89,24 @@ export interface AccessKeyParts {
 }
 
 const ACCESS_KEY_44 = /(?:\d{4}\s?){10}\d{4}/
+/** Chave impressa com separadores (OCR lê o código formatado, ex.: 41-2609-60.409.738/0001-39-55-...). */
+const ACCESS_KEY_FORMATTED = /\d[\d.\-/]{42,62}\d/g
+const ACCESS_KEY_LENGTH = 44
 
 /** Chave de acesso de NF-e/NFC-e (44 dígitos): extrai CNPJ do emitente, série e número. */
 export function findAccessKey(text: string): string | null {
   const found = ACCESS_KEY_44.exec(text)
   const digits = found ? digitsOnly(found[0]) : null
-  return digits?.length === 44 ? digits : null
+  if (digits?.length === ACCESS_KEY_LENGTH) return digits
+  return findFormattedAccessKey(text)
+}
+
+function findFormattedAccessKey(text: string): string | null {
+  for (const candidate of text.matchAll(ACCESS_KEY_FORMATTED)) {
+    const candidateDigits = digitsOnly(candidate[0])
+    if (candidateDigits?.length === ACCESS_KEY_LENGTH) return candidateDigits
+  }
+  return null
 }
 
 export function parseAccessKey(key: string): AccessKeyParts {

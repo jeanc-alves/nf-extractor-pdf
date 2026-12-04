@@ -31,4 +31,13 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_USER: Env.schema.string(),
   DB_PASSWORD: Env.schema.string.optional(),
   DB_DATABASE: Env.schema.string(),
+
+  /*
+  |----------------------------------------------------------
+  | Variables for OCR of image-only PDFs (local Tesseract)
+  |----------------------------------------------------------
+  */
+  OCR_ENABLED: Env.schema.boolean.optional(),
+  OCR_LANG_PATH: Env.schema.string.optional(),
+  OCR_MAX_PAGES: Env.schema.number.optional(),
 })

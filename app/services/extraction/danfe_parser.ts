@@ -10,11 +10,25 @@ import {
 } from '#services/extraction/parsing_utils'
 import type { ParsedInstallment, ParsedInvoice } from '#services/extraction/types'
 
+const HAS_NUMBER = /\d/
 const RECEIPT_STRIP = /RECEB(?:EMOS|I\(EMOS\)|I)\s+(?:DE|DO|DA)\s+(.+?),?\s+OS\s+PRODUTOS/i
 
 function receiptName(page: PageText): string | null {
   const match = RECEIPT_STRIP.exec(page.text.replaceAll('\n', ' '))
   return match ? match[1].trim() : null
+}
+
+const EMITTER_BEFORE_DANFE = /^(.+?)\s+DANFE\b/i
+const MIN_NAME_LENGTH = 3
+
+/** Sem canhoto (recorte da imagem), a razão social do emitente é o que vem antes de "DANFE" no topo. */
+function emitterNameBesideDanfe(page: PageText): string | null {
+  for (const line of page.lines) {
+    const text = line.map((item) => item.text).join(' ')
+    const name = EMITTER_BEFORE_DANFE.exec(text)?.[1]?.trim()
+    if (name && name.length >= MIN_NAME_LENGTH && !HAS_NUMBER.test(name)) return name
+  }
+  return null
 }
 
 function money(page: PageText, label: TextItem | undefined): number | null {
@@ -35,9 +49,31 @@ function parseRecipient(page: PageText): Recipient {
   const below = (pattern: RegExp) => page.valueBelow(page.find(pattern, region), LABEL_WORDS)
   return {
     name: below(/^nome\/razao social$/),
-    document: findDocument(below(/^c\.?n\.?p\.?j\.?\/c\.?p\.?f\.?$/)),
+    document:
+      findDocument(below(/^c\.?n\.?p\.?j\.?\/c\.?p\.?f\.?$/)) ?? firstDocumentAfter(page, header),
     issueDate: parseDate(below(/^data (?:da |de )?emiss/)),
   }
+}
+
+/** Primeiro CNPJ/CPF logo abaixo do cabeçalho do destinatário (rótulo e valor desalinhados na imagem). */
+function firstDocumentAfter(page: PageText, header: TextItem | undefined): string | null {
+  if (!header) return null
+  const below = page.items
+    .filter((item) => item.y < header.y)
+    .sort((a, b) => b.y - a.y || a.x - b.x)
+  for (const item of below) {
+    const document = findDocument(item.text)
+    if (document) return document
+  }
+  return null
+}
+
+/** O CNPJ do emitente fica acima do bloco do destinatário; nunca pode ser o da própria filial. */
+function emitterDocument(page: PageText, recipientDocument: string | null): string | null {
+  const header = page.find(/^destinatario\/remetente$/)
+  const label = page.find(/^c\.?n\.?p\.?j\.?$/, header ? { before: header } : {})
+  const found = findDocument(page.valueBelow(label))
+  return found !== recipientDocument ? found : null
 }
 
 interface Totals {
@@ -117,8 +153,8 @@ export function parseDanfe(page: PageText): ParsedInvoice {
   return {
     docType: 'DANFE',
     accessKey: key,
-    issuerDocument: fromKey?.issuerDocument ?? findDocument(page.valueBelow(page.find(/^cnpj$/))),
-    issuerName: receiptName(page),
+    issuerDocument: fromKey?.issuerDocument ?? emitterDocument(page, recipient.document),
+    issuerName: receiptName(page) ?? emitterNameBesideDanfe(page),
     branchDocument: recipient.document,
     branchName: recipient.name,
     invoiceNumber: fromKey?.number ?? labeledNumber,

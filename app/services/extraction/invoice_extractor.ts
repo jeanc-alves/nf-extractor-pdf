@@ -1,5 +1,7 @@
 import { PDF_MAGIC } from '#enums/upload'
 import { inject } from '@adonisjs/core'
+import logger from '@adonisjs/core/services/logger'
+import OcrTextExtractor, { OcrUnavailableError } from '#services/extraction/ocr_text_extractor'
 import { detectDocType } from '#services/extraction/document_type_detector'
 import { parseDanfe } from '#services/extraction/danfe_parser'
 import { assess } from '#services/extraction/invoice_validator'
@@ -17,6 +19,7 @@ import {
 
 const MIN_TEXT_LENGTH = 30
 const ACCESS_KEY_50 = /\b\d{50}\b/
+export const OCR_WARNING = 'EXTRAIDO_POR_OCR'
 
 const PARSERS: Record<DocType, (page: PageText) => ParsedInvoice> = {
   DANFE: parseDanfe,
@@ -51,6 +54,26 @@ function groupDocuments(pages: PageText[]): DocumentGroup[] {
   return groups
 }
 
+const NO_TEXT_RESULT: DocumentResult[] = [{ status: 'FAILED', reason: 'SEM_TEXTO' }]
+const UNREADABLE_REASONS = new Set(['SEM_TEXTO', 'LAYOUT_NAO_RECONHECIDO'])
+
+/** Nenhum documento reconhecível: é aqui, e só aqui, que vale tentar o OCR. */
+function isUnreadable(results: DocumentResult[]): boolean {
+  return results.every(
+    (result) => result.status === 'FAILED' && UNREADABLE_REASONS.has(result.reason)
+  )
+}
+
+function textLengthOf(pages: PageText[]): number {
+  return pages.reduce((total, page) => total + page.text.trim().length, 0)
+}
+
+/** OCR erra dígitos; por isso toda nota vinda dele fica como ALERTA, para conferência humana. */
+function markAsOcr(result: DocumentResult): DocumentResult {
+  if (result.status !== 'EXTRACTED') return result
+  return { ...result, confidence: 'ALERTA', warnings: [...result.warnings, OCR_WARNING] }
+}
+
 function missingFields(invoice: ParsedInvoice): string[] {
   return REQUIRED_FIELDS.filter((field) => invoice[field] === null)
 }
@@ -72,9 +95,15 @@ function evaluate(group: DocumentGroup): DocumentResult {
 
 @inject()
 export default class InvoiceExtractor {
-  constructor(private readonly pdf: PdfJsTextExtractor) {}
+  constructor(
+    private readonly pdf: PdfJsTextExtractor,
+    private readonly ocr: OcrTextExtractor
+  ) {}
 
-  /** Um resultado por nota encontrada no PDF; nunca tenta recuperar o que não foi lido. */
+  /**
+   * Um resultado por nota encontrada no PDF. A camada de texto é sempre a primeira escolha;
+   * o OCR local só entra, quando habilitado, para PDF sem texto, e a nota sai com ALERTA.
+   */
   async extract(bytes: Uint8Array): Promise<DocumentResult[]> {
     if (!hasPdfSignature(bytes)) return [{ status: 'FAILED', reason: 'NAO_PDF' }]
 
@@ -86,11 +115,38 @@ export default class InvoiceExtractor {
       throw error
     }
 
-    const textLength = pages.reduce((acc, page) => acc + page.text.trim().length, 0)
-    if (textLength < MIN_TEXT_LENGTH) return [{ status: 'FAILED', reason: 'SEM_TEXTO' }]
+    const fromText =
+      textLengthOf(pages) >= MIN_TEXT_LENGTH ? this.evaluatePages(pages) : NO_TEXT_RESULT
+    if (!isUnreadable(fromText)) return fromText
 
+    const fromOcr = await this.readByOcr(bytes)
+    return fromOcr ?? fromText
+  }
+
+  /** OCR só para o que a camada de texto não leu; sem resultado melhor, vale o resultado do texto. */
+  private async readByOcr(bytes: Uint8Array): Promise<DocumentResult[] | null> {
+    const recognized = await this.recognize(bytes)
+    if (!recognized || textLengthOf(recognized) < MIN_TEXT_LENGTH) return null
+    const results = this.evaluatePages(recognized)
+    return isUnreadable(results) ? null : results.map(markAsOcr)
+  }
+
+  private evaluatePages(pages: PageText[]): DocumentResult[] {
     const groups = groupDocuments(pages)
     if (groups.length === 0) return [{ status: 'FAILED', reason: 'LAYOUT_NAO_RECONHECIDO' }]
     return groups.map((group) => evaluate(group))
+  }
+
+  private async recognize(bytes: Uint8Array): Promise<PageText[] | null> {
+    if (!OcrTextExtractor.isEnabled()) return null
+    try {
+      return await this.ocr.extract(bytes)
+    } catch (error) {
+      if (error instanceof OcrUnavailableError || error instanceof InvalidPdfError) {
+        logger.warn({ err: error }, 'OCR could not read the PDF; reporting SEM_TEXTO')
+        return null
+      }
+      throw error
+    }
   }
 }

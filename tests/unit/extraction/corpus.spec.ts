@@ -1,5 +1,6 @@
 import { test } from '@japa/runner'
 import app from '@adonisjs/core/services/app'
+import OcrTextExtractor from '#services/extraction/ocr_text_extractor'
 import InvoiceExtractor from '#services/extraction/invoice_extractor'
 import PdfJsTextExtractor from '#services/extraction/pdf_text_extractor'
 import type { DocumentResult } from '#services/extraction/types'
@@ -21,7 +22,7 @@ interface Entry {
 }
 
 async function extractAll(): Promise<Entry[]> {
-  const extractor = new InvoiceExtractor(new PdfJsTextExtractor())
+  const extractor = new InvoiceExtractor(new PdfJsTextExtractor(), new OcrTextExtractor())
   const names = await readdir(NOTAS_DIR)
   const files = names.filter((name) => name.endsWith('.pdf')).sort()
   const entries: Entry[] = []
