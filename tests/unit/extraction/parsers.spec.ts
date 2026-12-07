@@ -134,6 +134,36 @@ test.group('NFS-e parser', () => {
     assert.equal(invoice.totalCents, 3500)
     assert.equal(invoice.discountCents, 500)
   })
+
+  test('reads a net total whose label wraps and a "Tomador do Serviço" header (OCR layout)', ({
+    assert,
+  }) => {
+    const wrapped = pageOf([
+      ['EMITENTE DA NFS-e', 20, 708, 90],
+      ['CNPJ/ CPF/ NIF', 20, 698, 60],
+      [ISSUER_CNPJ_FORMATTED, 20, 689, 80],
+      ['Nome / Nome Empresarial', 20, 678, 90],
+      ['PRESTADORA SERVICOS LTDA', 20, 669, 120],
+      ['TOMADOR DO SERVIÇO', 20, 640, 100],
+      ['CNPJ/ CPF/ NIF', 20, 630, 60],
+      [BRANCH_CNPJ_FORMATTED, 20, 621, 80],
+      ['Nome / Nome Empresarial', 20, 610, 90],
+      ['TOMADORA SA', 20, 601, 70],
+      ['VALOR TOTAL DA NFS-E', 20, 500, 90],
+      ['Valor do Serviço', 20, 490, 80],
+      ['R$ 690,00', 20, 481, 35],
+      ['Valor', 440, 470, 20],
+      ['da NFS-e', 485, 470, 30],
+      ['Líquido', 460, 461, 30],
+      ['R$ 690,00', 450, 452, 35],
+    ])
+
+    const invoice = parseNfse(wrapped)
+
+    assert.equal(invoice.totalCents, 69000)
+    assert.equal(invoice.branchName, 'TOMADORA SA')
+    assert.equal(invoice.issuerName, 'PRESTADORA SERVICOS LTDA')
+  })
 })
 
 test.group('document detection and assessment', () => {

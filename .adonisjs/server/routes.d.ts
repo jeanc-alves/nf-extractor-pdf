@@ -20,12 +20,14 @@ export type ScannedRoutes = {
     'api_invoice_search.index': { paramsTuple?: []; params?: {} }
     'api_invoice_search.export': { paramsTuple?: []; params?: {} }
     'api_invoice_search.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoice_file.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api_issuers.index': { paramsTuple?: []; params?: {} }
     'api_issuers.invoices': { paramsTuple: [ParamValue]; params: {'document': ParamValue} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
     'invoices.export': { paramsTuple?: []; params?: {} }
     'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'users.index': { paramsTuple?: []; params?: {} }
     'users.store': { paramsTuple?: []; params?: {} }
@@ -34,6 +36,10 @@ export type ScannedRoutes = {
     'upload.create': { paramsTuple?: []; params?: {} }
     'upload.store': { paramsTuple?: []; params?: {} }
     'extraction_failures.index': { paramsTuple?: []; params?: {} }
+    'extraction_failures.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'extraction_failures.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'market.create': { paramsTuple?: []; params?: {} }
+    'market.store': { paramsTuple?: []; params?: {} }
     'coverage.show': { paramsTuple?: []; params?: {} }
   }
   GET: {
@@ -47,15 +53,20 @@ export type ScannedRoutes = {
     'api_invoice_search.index': { paramsTuple?: []; params?: {} }
     'api_invoice_search.export': { paramsTuple?: []; params?: {} }
     'api_invoice_search.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoice_file.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api_issuers.index': { paramsTuple?: []; params?: {} }
     'api_issuers.invoices': { paramsTuple: [ParamValue]; params: {'document': ParamValue} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
     'invoices.export': { paramsTuple?: []; params?: {} }
     'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'users.index': { paramsTuple?: []; params?: {} }
     'upload.create': { paramsTuple?: []; params?: {} }
     'extraction_failures.index': { paramsTuple?: []; params?: {} }
+    'extraction_failures.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'extraction_failures.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'market.create': { paramsTuple?: []; params?: {} }
     'coverage.show': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
@@ -69,15 +80,20 @@ export type ScannedRoutes = {
     'api_invoice_search.index': { paramsTuple?: []; params?: {} }
     'api_invoice_search.export': { paramsTuple?: []; params?: {} }
     'api_invoice_search.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoice_file.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'api_issuers.index': { paramsTuple?: []; params?: {} }
     'api_issuers.invoices': { paramsTuple: [ParamValue]; params: {'document': ParamValue} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
     'invoices.export': { paramsTuple?: []; params?: {} }
     'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'users.index': { paramsTuple?: []; params?: {} }
     'upload.create': { paramsTuple?: []; params?: {} }
     'extraction_failures.index': { paramsTuple?: []; params?: {} }
+    'extraction_failures.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'extraction_failures.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'market.create': { paramsTuple?: []; params?: {} }
     'coverage.show': { paramsTuple?: []; params?: {} }
   }
   POST: {
@@ -90,6 +106,7 @@ export type ScannedRoutes = {
     'users.store': { paramsTuple?: []; params?: {} }
     'users.rotate_key': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'upload.store': { paramsTuple?: []; params?: {} }
+    'market.store': { paramsTuple?: []; params?: {} }
   }
   PATCH: {
     'api_users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

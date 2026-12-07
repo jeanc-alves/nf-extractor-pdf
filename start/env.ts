@@ -32,6 +32,9 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_PASSWORD: Env.schema.string.optional(),
   DB_DATABASE: Env.schema.string(),
 
+  // Pasta dos arquivos enviados (padrão: storage/uploads)
+  STORAGE_PATH: Env.schema.string.optional(),
+
   /*
   |----------------------------------------------------------
   | Variables for OCR of image-only PDFs (local Tesseract)

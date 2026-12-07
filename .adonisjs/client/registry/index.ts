@@ -104,6 +104,12 @@ const routes = {
     tokens: [[0,"api"],[0,"invoices"],[1,"id"]],
     types: placeholder as Registry['api_invoice_search.show']['types'],
   },
+  'invoice_file.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/invoices/:id/file',
+    tokens: [[0,"api"],[0,"invoices"],[1,"id"],[0,"file"]],
+    types: placeholder as Registry['invoice_file.show']['types'],
+  },
   'api_issuers.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/issuers',
@@ -139,6 +145,12 @@ const routes = {
     pattern: '/invoices/:id',
     tokens: [[0,"invoices"],[1,"id"]],
     types: placeholder as Registry['invoices.show']['types'],
+  },
+  'invoices.file': {
+    methods: ["GET","HEAD"],
+    pattern: '/invoices/:id/file',
+    tokens: [[0,"invoices"],[1,"id"],[0,"file"]],
+    types: placeholder as Registry['invoices.file']['types'],
   },
   'session.destroy': {
     methods: ["POST"],
@@ -187,6 +199,30 @@ const routes = {
     pattern: '/extraction-failures',
     tokens: [[0,"extraction-failures"]],
     types: placeholder as Registry['extraction_failures.index']['types'],
+  },
+  'extraction_failures.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/extraction-failures/:id',
+    tokens: [[0,"extraction-failures"],[1,"id"]],
+    types: placeholder as Registry['extraction_failures.show']['types'],
+  },
+  'extraction_failures.file': {
+    methods: ["GET","HEAD"],
+    pattern: '/extraction-failures/:id/file',
+    tokens: [[0,"extraction-failures"],[1,"id"],[0,"file"]],
+    types: placeholder as Registry['extraction_failures.file']['types'],
+  },
+  'market.create': {
+    methods: ["GET","HEAD"],
+    pattern: '/market',
+    tokens: [[0,"market"]],
+    types: placeholder as Registry['market.create']['types'],
+  },
+  'market.store': {
+    methods: ["POST"],
+    pattern: '/market',
+    tokens: [[0,"market"]],
+    types: placeholder as Registry['market.store']['types'],
   },
   'coverage.show': {
     methods: ["GET","HEAD"],

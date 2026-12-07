@@ -26,10 +26,19 @@ function money(page: PageText, pattern: RegExp, from?: TextItem): number | null 
   return parseMoneyToCents(page.valueBelow(page.find(pattern, { from })))
 }
 
+/**
+ * Valor líquido. Numa coluna estreita o rótulo "Valor Líquido da NFS-e" quebra em duas linhas
+ * ("Valor … da NFS-e" e, abaixo, "Líquido"); então o valor fica logo abaixo de "Líquido".
+ */
+function netTotal(page: PageText, totalsHeader: TextItem | undefined): number | null {
+  const whole = money(page, /^valor liquido da nfs-?e$/)
+  return whole ?? money(page, /^liquido$/, totalsHeader)
+}
+
 /** NFS-e padrão nacional (DANFSe): grade de rótulos/valores; prestador é o emitente, tomador a filial. */
 export function parseNfse(page: PageText): ParsedInvoice {
   const issuer = parseParty(page, page.find(/^prestador(?:\/fornecedor)?$/))
-  const branch = parseParty(page, page.find(/^tomador(?:\/adquirente)?$/))
+  const branch = parseParty(page, page.find(/^tomador(?:\/adquirente| do servico)?$/))
   const totalsHeader = page.find(/^valor total da nfs-?e$/)
 
   return {
@@ -43,7 +52,7 @@ export function parseNfse(page: PageText): ParsedInvoice {
     series: null,
     issueDate: parseDate(page.valueBelow(page.find(/^data e hora da emissao da nfs-?e$/))),
     competenceDate: parseDate(page.valueBelow(page.find(/^competencia da nfs-?e$/))),
-    totalCents: money(page, /^valor liquido da nfs-?e$/),
+    totalCents: netTotal(page, totalsHeader),
     discountCents: money(page, /^desconto incondicionado$/, totalsHeader),
     surchargeCents: null,
     installments: [],

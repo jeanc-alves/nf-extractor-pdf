@@ -27,3 +27,17 @@ yarn-error.log
 
 # Platform specific
 .DS_Store
+
+# Uploaded fiscal documents
+storage/
+
+# Notas fiscais e dados reais nunca entram no repositório
+notas/
+*.pdf
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+*.traineddata
+.env.*.local
+.playwright-mcp/

@@ -1,6 +1,14 @@
 import Logo from '~/components/logo'
 import { type ReactNode } from 'react'
-import { BarChart3, FileText, LogOut, TriangleAlert, Upload, Users } from 'lucide-react'
+import {
+  BarChart3,
+  FileText,
+  LogOut,
+  ShoppingCart,
+  TriangleAlert,
+  Upload,
+  Users,
+} from 'lucide-react'
 import { usePage } from '@inertiajs/react'
 import { Form } from '@adonisjs/inertia/react'
 import FlashToasts from '~/components/flash_toasts'
@@ -42,6 +50,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <NavLink route="upload.create" className="subnav__item">
                 <Upload size={14} />
                 Upload
+              </NavLink>
+              <NavLink route="market.create" className="subnav__item">
+                <ShoppingCart size={14} />
+                Mercado
               </NavLink>
               <NavLink route="extraction_failures.index" className="subnav__item">
                 <TriangleAlert size={14} />
