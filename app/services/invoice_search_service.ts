@@ -17,6 +17,13 @@ export interface InvoiceFilters {
   direction?: 'asc' | 'desc'
 }
 
+export interface InvoiceNeighbours {
+  previousId: number | null
+  nextId: number | null
+  /** Posição (a partir de 0) da nota na lista filtrada. */
+  position: number
+}
+
 type InvoiceQuery = ModelQueryBuilderContract<typeof Invoice, Invoice>
 
 /** Escapa curingas do LIKE para o texto digitado ser tratado como literal. */
@@ -56,7 +63,23 @@ function applyRanges(query: InvoiceQuery, filters: InvoiceFilters) {
 export default class InvoiceSearchService {
   /** Consulta de notas com filtros, emitente carregado e ordenação segura (lista fechada de colunas). */
   search(filters: InvoiceFilters, scope: { issuerId?: number } = {}): InvoiceQuery {
-    const query = Invoice.query().preload('issuer')
+    return this.filtered(filters, scope).preload('issuer')
+  }
+
+  /** Nota anterior e próxima na mesma lista (filtros e ordenação) em que a nota foi aberta. */
+  async neighbours(filters: InvoiceFilters, invoiceId: number): Promise<InvoiceNeighbours> {
+    const rows = await this.filtered(filters, {}).select('id').pojo<{ id: number }>()
+    const position = rows.findIndex((row) => row.id === invoiceId)
+    if (position === -1) return { previousId: null, nextId: null, position: 0 }
+    return {
+      previousId: rows[position - 1]?.id ?? null,
+      nextId: rows[position + 1]?.id ?? null,
+      position,
+    }
+  }
+
+  private filtered(filters: InvoiceFilters, scope: { issuerId?: number }): InvoiceQuery {
+    const query = Invoice.query()
     if (scope.issuerId !== undefined) query.where('issuerId', scope.issuerId)
     applyText(query, filters)
     applyRanges(query, filters)

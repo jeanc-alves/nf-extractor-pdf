@@ -1,8 +1,12 @@
+import { urlFor } from '~/client'
 import { Link } from '@adonisjs/inertia/react'
+import { router } from '@inertiajs/react'
 import type { PageMetadata } from '~/types'
 
 type QueryValue = string | number | undefined
 type Query = Record<string, QueryValue>
+
+export const PAGE_SIZE_OPTIONS = [20, 50, 75, 100, 150]
 
 /** Navegação entre páginas que preserva os filtros atuais. */
 export default function Pagination({
@@ -15,7 +19,12 @@ export default function Pagination({
   qs?: Query
 }) {
   const { currentPage, lastPage, total, perPage } = metadata
-  const query = (page: number): Query => ({ ...qs, page })
+  const query = (page: number): Query => ({ ...qs, perPage, page })
+  const sizes = PAGE_SIZE_OPTIONS.includes(perPage)
+    ? PAGE_SIZE_OPTIONS
+    : [...PAGE_SIZE_OPTIONS, perPage].sort((a, b) => a - b)
+  const changeSize = (size: number) =>
+    router.get(urlFor(route), { ...qs, perPage: size, page: 1 }, { preserveScroll: true })
   const first = total === 0 ? 0 : (currentPage - 1) * perPage + 1
   const last = Math.min(currentPage * perPage, total)
 
@@ -24,6 +33,20 @@ export default function Pagination({
       <span>
         {first}–{last} de {total} registros
       </span>
+      <label className="pager__size">
+        Por página
+        <select
+          className="field__input"
+          value={perPage}
+          onChange={(event) => changeSize(Number(event.target.value))}
+        >
+          {sizes.map((size) => (
+            <option key={size} value={size}>
+              {size}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="pager__buttons">
         {currentPage > 1 ? (
           <Link className="btn btn--secondary btn--sm" route={route} qs={query(currentPage - 1)}>

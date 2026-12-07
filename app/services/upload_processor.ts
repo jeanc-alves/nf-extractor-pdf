@@ -1,3 +1,4 @@
+import FileStorageService from '#services/file_storage_service'
 import InvoiceIngestionService, { type FileOutcome } from '#services/invoice_ingestion_service'
 import { MAX_UPLOAD_FILE_SIZE, UPLOAD_EXTENSIONS } from '#enums/upload'
 import { inject } from '@adonisjs/core'
@@ -9,7 +10,10 @@ export const UPLOAD_OPTIONS = { size: MAX_UPLOAD_FILE_SIZE, extnames: UPLOAD_EXT
 /** Processa arquivos recebidos em multipart; compartilhado pela API e pela página de upload. */
 @inject()
 export default class UploadProcessor {
-  constructor(private readonly ingestion: InvoiceIngestionService) {}
+  constructor(
+    private readonly ingestion: InvoiceIngestionService,
+    private readonly storage: FileStorageService
+  ) {}
 
   async process(files: MultipartFile[], uploadedBy: number): Promise<FileOutcome[]> {
     const outcomes: FileOutcome[] = []
@@ -25,6 +29,9 @@ export default class UploadProcessor {
       return { filename, notes: [{ status: 'NAO_EXTRAIDO', reason: 'ARQUIVO_INVALIDO' }] }
     }
     const content = await readFile(file.tmpPath)
-    return this.ingestion.ingest({ filename, bytes: new Uint8Array(content) }, uploadedBy)
+    const bytes = new Uint8Array(content)
+    const outcome = await this.ingestion.ingest({ filename, bytes }, uploadedBy)
+    await this.storage.save(filename, bytes)
+    return outcome
   }
 }

@@ -258,6 +258,7 @@ export default function InvoicesIndex({ invoices, filters }: InvoiceProps) {
                     <Link
                       route="invoices.show"
                       routeParams={{ id: invoice.id }}
+                      qs={{ ...filters, perPage: invoices.metadata.perPage }}
                       className="btn btn--secondary btn--sm"
                     >
                       Detalhes

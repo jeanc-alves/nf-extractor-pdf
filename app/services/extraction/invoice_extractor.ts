@@ -83,6 +83,7 @@ function evaluate(group: DocumentGroup): DocumentResult {
       reason: 'CAMPOS_OBRIGATORIOS_AUSENTES',
       missing,
       docType: group.type,
+      partial: invoice,
     }
   }
   const { confidence, warnings } = assess(invoice)

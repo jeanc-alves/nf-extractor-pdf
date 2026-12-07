@@ -29,7 +29,7 @@ export class ApiKeySchema extends BaseModel {
 }
 
 export class ExtractionFailureSchema extends BaseModel {
-  static $columns = ['createdAt', 'docType', 'fileSha256', 'filename', 'id', 'missing', 'reason', 'updatedAt', 'uploadedBy'] as const
+  static $columns = ['createdAt', 'docType', 'fileSha256', 'filename', 'id', 'missing', 'partial', 'reason', 'updatedAt', 'uploadedBy'] as const
   $columns = ExtractionFailureSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -43,6 +43,8 @@ export class ExtractionFailureSchema extends BaseModel {
   declare id: number
   @column()
   declare missing: any | null
+  @column()
+  declare partial: any | null
   @column()
   declare reason: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })

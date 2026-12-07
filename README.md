@@ -31,6 +31,8 @@ mkdir -p tessdata && curl -L -o tessdata/por.traineddata \
 OCR_ENABLED=true
 ```
 
+- Os arquivos de notas extraídas ficam em `storage/uploads/<sha256>.<ext>` (ou `STORAGE_PATH`), fora do git e da pasta pública; notas enviadas antes desse recurso não têm arquivo e mostram "Arquivo original não disponível".
+- Arquivo que não é extraído também é guardado, junto com o que foi lido (`extraction_failures.partial`); `/extraction-failures/:id` mostra os dados e o arquivo lado a lado. Reenviar o mesmo arquivo atualiza a falha; se a nota passar a ser lida, ela é criada e a falha some. Nota já extraída continua só como `DUPLICADO`.
 - O OCR só entra quando a camada de texto não produz nenhum documento reconhecível; PDF com texto nunca passa por ele. Imagem não tem camada de texto, então só o OCR a lê; com `OCR_ENABLED=false` ela é recusada com o motivo `IMAGEM_SEM_OCR`.
 - Imagens são levadas à largura de uma A4 a 300 dpi (`sharp`), em tons de cinza e com a orientação EXIF corrigida. **A qualidade da imagem manda**: PNG a 150 dpi leu 2 de 3 notas de teste e JPG a 100 dpi leu 0 de 3; prefira capturas e fotos nítidas, retas e com pelo menos o equivalente a 150 dpi.
 - **Toda nota vinda de OCR sai com `confidence: ALERTA` e o aviso `EXTRAIDO_POR_OCR`**, porque OCR erra dígito. CNPJ, chave e soma das parcelas continuam sendo conferidos.
@@ -76,6 +78,7 @@ Resultado do upload, por arquivo: `{ filename, notes: [{ status, invoiceId?, con
 | `GET /api/me`                               | usuário da chave                                             |
 | `GET /api/invoices`                         | notas, com filtros, ordenação e paginação                    |
 | `GET /api/invoices/:id`                     | nota com emitente e parcelas                                 |
+| `GET /api/invoices/:id/file`                | arquivo original (PDF ou imagem) da nota, inline         |
 | `GET /api/invoices/export`                  | CSV (UTF-8 com BOM, até 10 000 linhas) da mesma filtragem    |
 | `GET /api/issuers`                          | emitentes (`q`, `page`, `perPage`) com contagem de notas     |
 | `GET /api/issuers/:document/invoices`       | notas de um emitente, por CNPJ/CPF só com dígitos            |
@@ -99,4 +102,4 @@ Filtros de `/api/invoices`: `issuer` (nome ou CNPJ/CPF), `branch`, `number`, `do
 
 ## Páginas
 
-Login por e-mail + chave. `/invoices` (filtros, ordenação, CSV) e `/invoices/:id` para os dois perfis; `/upload`, `/extraction-failures`, `/coverage` e `/users` só para ADMIN.
+Login por e-mail + chave. `/invoices` (filtros, ordenação, CSV) e `/invoices/:id` para os dois perfis (cards à esquerda e, à direita, o arquivo original embutido na página, via `GET /invoices/:id/file`; setas ←/→ trocam de nota na mesma lista filtrada e ordenada, Esc volta à lista com os filtros e a página); `/upload`, `/extraction-failures`, `/coverage` e `/users` só para ADMIN.

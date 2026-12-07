@@ -46,6 +46,54 @@ test.group('Browser: roles and upload', (group) => {
     await page.getByRole('link', { name: 'Detalhes' }).first().click()
     await page.waitForURL(/\/invoices\/\d+/)
     assert.include(await page.locator('h1').innerText(), '321')
+
+    const frame = page.locator('iframe.preview__frame')
+    await frame.waitFor()
+    assert.match(
+      (await frame.getAttribute('src')) ?? '',
+      /\/invoices\/\d+\/file#navpanes=0&view=FitH$/
+    )
+    const cards = await page.locator('.detail > div').boundingBox()
+    const preview = await frame.boundingBox()
+    assert.isTrue((cards?.x ?? 1) < (preview?.x ?? 0), 'cards on the left, preview on the right')
+  })
+
+  test('arrow keys move between notes of the list and Esc returns to it', async ({
+    visit,
+    assert,
+  }) => {
+    const admin = await makeActor(Role.ADMIN, 'keys@e2e.test')
+    const page = await visit('/login')
+    await login(page, 'keys@e2e.test', admin.token)
+    await page.getByRole('link', { name: 'Upload' }).click()
+    await page.locator('input[type="file"]').setInputFiles(
+      [1, 2, 3].map((number) => ({
+        name: `nota-${number}.pdf`,
+        mimeType: 'application/pdf',
+        buffer: pdfBytes(`N:${number}`),
+      }))
+    )
+    await page.getByRole('button', { name: 'Enviar' }).click()
+    await page.getByRole('heading', { name: 'Resultado' }).waitFor()
+
+    await page.goto('/invoices?sort=invoiceNumber&direction=asc')
+    await page.getByRole('link', { name: 'Detalhes' }).first().click()
+    await page.waitForURL(/\/invoices\/\d+/)
+    const title = () => page.locator('h1').innerText()
+    assert.include(await title(), '1')
+
+    await page.keyboard.press('ArrowRight')
+    await page.locator('h1', { hasText: 'Nota 2' }).waitFor()
+    await page.keyboard.press('ArrowRight')
+    await page.locator('h1', { hasText: 'Nota 3' }).waitFor()
+    await page.keyboard.press('ArrowRight')
+    assert.include(await title(), '3', 'nothing happens on the last note')
+    await page.keyboard.press('ArrowLeft')
+    await page.locator('h1', { hasText: 'Nota 2' }).waitFor()
+
+    await page.keyboard.press('Escape')
+    await page.waitForURL(/\/invoices\?.*sort=invoiceNumber/)
+    assert.include(page.url(), 'direction=asc')
   })
 
   test('ADMIN uploads several PDFs in one submission and every one is processed', async ({
@@ -99,5 +147,32 @@ test.group('Browser: roles and upload', (group) => {
     await page.getByRole('button', { name: /entrar/i }).click()
     await page.waitForLoadState('networkidle')
     assert.include(page.url(), '/login')
+  })
+})
+
+test.group('Browser: market receipts', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+
+  test('pasting an image with Ctrl+V submits it on the market tab', async ({ visit, assert }) => {
+    const admin = await makeActor(Role.ADMIN, 'market@e2e.test')
+    const page = await visit('/login')
+    await login(page, 'market@e2e.test', admin.token)
+
+    await page.getByRole('link', { name: 'Mercado' }).click()
+    await page.waitForURL('**/market')
+    await page.evaluate(`(async () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 40
+      canvas.height = 40
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+      const transfer = new DataTransfer()
+      transfer.items.add(new File([blob], 'image.png', { type: 'image/png' }))
+      window.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true })
+      )
+    })()`)
+
+    await page.getByRole('heading', { name: /image\.png/ }).waitFor()
+    assert.include(await page.locator('body').innerText(), 'OCR desligado')
   })
 })

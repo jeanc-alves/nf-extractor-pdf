@@ -14,4 +14,11 @@ export default class FailuresPageController {
       failures: ExtractionFailureTransformer.paginate(paginator.all(), paginator.getMeta()),
     })
   }
+
+  async show({ params, inertia }: HttpContext) {
+    const failure = await ExtractionFailure.findOrFail(params.id)
+    return inertia.render('failures/show', {
+      failure: ExtractionFailureTransformer.transform(failure),
+    })
+  }
 }

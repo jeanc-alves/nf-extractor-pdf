@@ -47,6 +47,9 @@ router
         router
           .get('invoices/:id', [controllers.ApiInvoiceSearch, 'show'])
           .where('id', router.matchers.number())
+        router
+          .get('invoices/:id/file', [controllers.InvoiceFile, 'show'])
+          .where('id', router.matchers.number())
         router.get('issuers', [controllers.ApiIssuers, 'index'])
         router.get('issuers/:document/invoices', [controllers.ApiIssuers, 'invoices'])
       })
@@ -66,6 +69,10 @@ router
       .get('/invoices/:id', [controllers.InvoicesPage, 'show'])
       .where('id', router.matchers.number())
       .as('invoices.show')
+    router
+      .get('/invoices/:id/file', [controllers.InvoiceFile, 'show'])
+      .where('id', router.matchers.number())
+      .as('invoices.file')
     router.post('logout', [controllers.Session, 'destroy'])
   })
   .use(middleware.auth())
@@ -82,6 +89,16 @@ router
     router
       .get('/extraction-failures', [controllers.FailuresPage, 'index'])
       .as('extraction_failures.index')
+    router
+      .get('/extraction-failures/:id', [controllers.FailuresPage, 'show'])
+      .where('id', router.matchers.number())
+      .as('extraction_failures.show')
+    router
+      .get('/extraction-failures/:id/file', [controllers.ExtractionFailureFile, 'show'])
+      .where('id', router.matchers.number())
+      .as('extraction_failures.file')
+    router.get('/market', [controllers.MarketPage, 'create']).as('market.create')
+    router.post('/market', [controllers.MarketPage, 'store']).as('market.store')
     router.get('/coverage', [controllers.CoveragePage, 'show']).as('coverage.show')
   })
   .use([middleware.auth(), middleware.role({ roles: [Role.ADMIN] })])

@@ -3,6 +3,7 @@ import ExtractionFailure from '#models/extraction_failure'
 import Invoice from '#models/invoice'
 import Issuer from '#models/issuer'
 import InvoiceExtractor from '#services/extraction/invoice_extractor'
+import { sha256 } from '#utils/file_hash'
 import { centsToDecimal } from '#services/extraction/parsing_utils'
 import type {
   Confidence,
@@ -13,7 +14,6 @@ import type {
 import { inject } from '@adonisjs/core'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
-import { createHash } from 'node:crypto'
 
 export type NoteStatus = 'EXTRAIDO' | 'NAO_EXTRAIDO' | 'DUPLICADO'
 
@@ -40,10 +40,6 @@ const CPF_LENGTH = 11
 
 function hasCode(error: unknown, code: string): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === code
-}
-
-function sha256(bytes: Uint8Array): string {
-  return createHash('sha256').update(bytes).digest('hex')
 }
 
 function toDecimal(cents: number | null): string | null {
@@ -73,6 +69,7 @@ export default class InvoiceIngestionService {
     for (const result of await this.extractor.extract(file.bytes)) {
       notes.push(await this.persist(result, context))
     }
+    await this.dropResolvedFailures(fileSha256, notes)
     return { filename: file.filename, notes }
   }
 
@@ -101,16 +98,26 @@ export default class InvoiceIngestionService {
     result: Extract<DocumentResult, { status: 'FAILED' }>,
     { filename, fileSha256, uploadedBy }: PersistContext
   ): Promise<NoteOutcome> {
-    await ExtractionFailure.firstOrCreate(
+    await ExtractionFailure.updateOrCreate(
       { fileSha256, reason: result.reason },
       {
         filename,
         docType: result.docType ?? null,
         missing: result.missing ?? null,
+        partial: result.partial ?? null,
         uploadedBy,
       }
     )
     return { status: 'NAO_EXTRAIDO', reason: result.reason, missing: result.missing }
+  }
+
+  /** Reenvio que agora lê a nota (ou falha por outro motivo): a falha antiga deixa de valer. */
+  private async dropResolvedFailures(fileSha256: string, notes: NoteOutcome[]): Promise<void> {
+    const stillFailing = notes.flatMap((note) => (note.reason ? [note.reason] : []))
+    await ExtractionFailure.query()
+      .where('fileSha256', fileSha256)
+      .whereNotIn('reason', stillFailing)
+      .delete()
   }
 
   private async findDuplicate(parsed: ParsedInvoice): Promise<Invoice | null> {

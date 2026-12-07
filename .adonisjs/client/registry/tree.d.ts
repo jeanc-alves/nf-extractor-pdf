@@ -33,6 +33,9 @@ export interface ApiDefinition {
     export: typeof routes['api_invoice_search.export']
     show: typeof routes['api_invoice_search.show']
   }
+  invoiceFile: {
+    show: typeof routes['invoice_file.show']
+  }
   apiIssuers: {
     index: typeof routes['api_issuers.index']
     invoices: typeof routes['api_issuers.invoices']
@@ -42,6 +45,7 @@ export interface ApiDefinition {
     index: typeof routes['invoices.index']
     export: typeof routes['invoices.export']
     show: typeof routes['invoices.show']
+    file: typeof routes['invoices.file']
   }
   users: {
     index: typeof routes['users.index']
@@ -55,6 +59,12 @@ export interface ApiDefinition {
   }
   extractionFailures: {
     index: typeof routes['extraction_failures.index']
+    show: typeof routes['extraction_failures.show']
+    file: typeof routes['extraction_failures.file']
+  }
+  market: {
+    create: typeof routes['market.create']
+    store: typeof routes['market.store']
   }
   coverage: {
     show: typeof routes['coverage.show']

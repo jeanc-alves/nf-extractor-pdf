@@ -10,8 +10,10 @@ export default class ExtractionFailureTransformer extends BaseTransformer<Extrac
       'reason',
       'docType',
       'missing',
+      'partial',
       'uploadedBy',
       'createdAt',
+      'updatedAt',
     ])
   }
 }

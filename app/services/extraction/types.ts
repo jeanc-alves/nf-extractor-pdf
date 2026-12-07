@@ -36,7 +36,14 @@ export type Confidence = 'OK' | 'ALERTA'
 
 export type DocumentResult =
   | { status: 'EXTRACTED'; invoice: ParsedInvoice; confidence: Confidence; warnings: string[] }
-  | { status: 'FAILED'; reason: FailureReason; missing?: string[]; docType?: DocType }
+  | {
+      status: 'FAILED'
+      reason: FailureReason
+      missing?: string[]
+      docType?: DocType
+      /** O que o leitor conseguiu ler antes de faltar algum campo obrigatório. */
+      partial?: ParsedInvoice
+    }
 
 export const REQUIRED_FIELDS = [
   'issuerDocument',
