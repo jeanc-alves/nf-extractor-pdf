@@ -53,7 +53,7 @@ type Result = {
 const REASONS: Record<string, string> = {
   OCR_DESLIGADO: 'OCR desligado (OCR_ENABLED=false)',
   CUPOM_NAO_RECONHECIDO: 'Nenhum item de cupom foi reconhecido na imagem',
-  ARQUIVO_INVALIDO: 'Arquivo inválido ou acima do limite de tamanho',
+  ARQUIVO_INVALIDO: 'Arquivo inválido, ilegível ou extensão não aceita',
 }
 
 function Dropzone() {
@@ -103,14 +103,14 @@ function Dropzone() {
         <CloudUpload className="dropzone__icon" size={38} />
         <span className="dropzone__title">Escolha fotos de NFC-e de mercado (cupom térmico)</span>
         <span className="dropzone__hint">
-          JPG, PNG, WEBP ou BMP, 5 MB cada. Também dá para copiar uma imagem e colar aqui com
-          Ctrl+V. Módulo de teste: nada é gravado no banco.
+          PDF, JPG, PNG, WEBP ou BMP, sem limite de tamanho por arquivo. Também dá para copiar uma
+          imagem e colar aqui com Ctrl+V. Módulo de teste: nada é gravado no banco.
         </span>
         <input
           ref={input}
           name="files[]"
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/bmp"
+          accept="application/pdf,image/png,image/jpeg,image/webp,image/bmp"
           multiple
           required
           onChange={() => setCount(input.current?.files?.length ?? 0)}
@@ -118,7 +118,7 @@ function Dropzone() {
       </label>
       <div className="upload-bar">
         <span className="stat__hint">
-          {count === 0 ? 'Nenhuma imagem selecionada' : `${count} imagem(ns) selecionada(s)`}
+          {count === 0 ? 'Nenhum arquivo selecionado' : `${count} arquivo(s) selecionado(s)`}
         </span>
         <button type="submit" className="btn btn--primary" disabled={count === 0}>
           Ler cupom

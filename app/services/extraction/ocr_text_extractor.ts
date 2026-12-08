@@ -72,6 +72,38 @@ export default class OcrTextExtractor implements PdfTextExtractor {
     }
   }
 
+  /**
+   * Primeira página do PDF como imagem, para quem lê foto (cupom de mercado). PDF de foto traz a
+   * imagem embutida: extraí-la preserva a resolução original; renderizar a ampliaria e borraria.
+   */
+  async renderFirstPage(bytes: Uint8Array): Promise<Buffer> {
+    const workDir = await mkdtemp(join(tmpdir(), 'nf-ocr-'))
+    try {
+      const embedded = await this.largestEmbeddedImage(bytes, workDir)
+      if (embedded) return embedded
+      const [first] = await this.render(bytes, workDir)
+      if (!first) throw new InvalidPdfError('The PDF has no pages to render')
+      return first
+    } finally {
+      await rm(workDir, { recursive: true, force: true })
+    }
+  }
+
+  private async largestEmbeddedImage(bytes: Uint8Array, workDir: string): Promise<Buffer | null> {
+    const input = join(workDir, 'embedded.pdf')
+    await writeFile(input, bytes)
+    try {
+      await run('pdfimages', ['-png', '-f', '1', '-l', '1', input, join(workDir, 'img')])
+    } catch {
+      return null
+    }
+    const entries = await readdir(workDir)
+    const names = entries.filter((name) => /^img-\d+\.png$/.test(name))
+    const files = await Promise.all(names.map((name) => readFile(join(workDir, name))))
+    files.sort((a, b) => b.length - a.length)
+    return files[0] ?? null
+  }
+
   /** Foto ou captura de nota fiscal (PNG, JPEG, WEBP, BMP): sem renderizar, direto no Tesseract. */
   async extractImage(bytes: Uint8Array): Promise<PageText[]> {
     return this.recognize([await this.prepare(bytes)])

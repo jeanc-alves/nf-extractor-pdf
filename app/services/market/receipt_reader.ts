@@ -1,9 +1,11 @@
 import env from '#start/env'
+import { detectFileKind } from '#services/extraction/file_kind'
 import OcrTextExtractor from '#services/extraction/ocr_text_extractor'
 import type { MarketReceipt, ReceiptReadResult } from '#services/market/market_receipt'
 import { cropToPaper } from '#services/market/receipt_crop'
 import { readAccessKeyFromQr } from '#services/market/receipt_qr'
 import { parseReceiptText, SUM_CHECK_LABEL } from '#services/market/receipt_parser'
+import { inject } from '@adonisjs/core'
 import app from '@adonisjs/core/services/app'
 import sharp from 'sharp'
 import { createWorker, PSM, type Worker } from 'tesseract.js'
@@ -47,13 +49,33 @@ type Mode = NonNullable<ReceiptReadResult['mode']>
 type Attempt = { receipt: MarketReceipt; rotation: number; text: string; mode: Mode }
 
 /** Leitura de NFC-e térmica (supermercado) a partir de foto: QR code + OCR com parser de cupom. */
+@inject()
 export default class ReceiptReader {
-  async read(filename: string, bytes: Uint8Array): Promise<ReceiptReadResult> {
+  constructor(private readonly ocr: OcrTextExtractor) {}
+
+  /** PDF vira a imagem da 1ª página; foto segue como veio. Null se o PDF não puder ser renderizado. */
+  private async toImage(bytes: Uint8Array): Promise<Uint8Array | null> {
+    if (detectFileKind(bytes) !== 'pdf') return bytes
+    return this.ocr.renderFirstPage(bytes).catch(() => null)
+  }
+
+  async read(filename: string, original: Uint8Array): Promise<ReceiptReadResult> {
     if (!OcrTextExtractor.isEnabled()) {
       return {
         filename,
         receipt: null,
         reason: 'OCR_DESLIGADO',
+        rotation: null,
+        mode: null,
+        rawText: null,
+      }
+    }
+    const bytes = await this.toImage(original)
+    if (!bytes) {
+      return {
+        filename,
+        receipt: null,
+        reason: 'ARQUIVO_INVALIDO',
         rotation: null,
         mode: null,
         rawText: null,

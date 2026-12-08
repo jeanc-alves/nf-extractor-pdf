@@ -1,11 +1,10 @@
-import { MAX_UPLOAD_FILE_SIZE } from '#enums/upload'
 import type { ReceiptReadResult } from '#services/market/market_receipt'
 import ReceiptReader from '#services/market/receipt_reader'
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 import { readFile } from 'node:fs/promises'
 
-const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'bmp']
+const MARKET_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'bmp']
 
 /** Aba experimental de notas de mercado (NFC-e em foto): lê e mostra, sem gravar no banco. */
 @inject()
@@ -17,9 +16,9 @@ export default class MarketPageController {
   }
 
   async store({ request, inertia, session, response }: HttpContext) {
-    const files = request.files('files', { size: MAX_UPLOAD_FILE_SIZE, extnames: IMAGE_EXTENSIONS })
+    const files = request.files('files', { extnames: MARKET_EXTENSIONS })
     if (files.length === 0) {
-      session.flash('error', 'Envie ao menos uma imagem')
+      session.flash('error', 'Envie ao menos uma imagem ou PDF')
       return response.redirect().back()
     }
     const results: ReceiptReadResult[] = []
