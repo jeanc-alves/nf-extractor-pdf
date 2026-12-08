@@ -109,6 +109,25 @@ function findFormattedAccessKey(text: string): string | null {
   return null
 }
 
+const ACCESS_KEY_BODY_LENGTH = 43
+const MOD11_FIRST_WEIGHT = 2
+const MOD11_LAST_WEIGHT = 9
+const MOD11 = 11
+
+/** Dígito verificador (módulo 11) da chave de 44 dígitos: descarta leitura errada de código de barras ou OCR. */
+export function isValidAccessKey(key: string | null | undefined): key is string {
+  if (!key || !/^\d{44}$/.test(key)) return false
+  let sum = 0
+  let weight = MOD11_FIRST_WEIGHT
+  for (let index = ACCESS_KEY_BODY_LENGTH - 1; index >= 0; index--) {
+    sum += Number(key[index]) * weight
+    weight = weight === MOD11_LAST_WEIGHT ? MOD11_FIRST_WEIGHT : weight + 1
+  }
+  const rest = sum % MOD11
+  const check = rest < 2 ? 0 : MOD11 - rest
+  return check === Number(key[ACCESS_KEY_BODY_LENGTH])
+}
+
 export function parseAccessKey(key: string): AccessKeyParts {
   return {
     issuerDocument: key.slice(6, 20),
