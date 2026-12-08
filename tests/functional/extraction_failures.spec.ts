@@ -2,10 +2,12 @@ import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import ExtractionFailure from '#models/extraction_failure'
 import Invoice from '#models/invoice'
+import Issuer from '#models/issuer'
 import { DateTime } from 'luxon'
 import { Role } from '#enums/role'
 import { API_TOKEN_HEADER } from '#enums/api_token'
 import { makeActor } from '#tests/helpers/factories'
+import { ISSUER_CNPJ } from '#tests/helpers/pages'
 import { fixFakePdf, pdfBytes, restorePdf, useFakePdf } from '#tests/helpers/fake_pdf'
 
 test.group('Files that could not be extracted', (group) => {
@@ -196,5 +198,46 @@ test.group('Files that could not be extracted', (group) => {
     unfiltered.assertInertiaPropsContains({
       neighbours: { previousId: second.id, nextId: first.id },
     })
+  })
+
+  test('a note that lacks only the issuer name fails unless the document is already registered', async ({
+    client,
+    assert,
+  }) => {
+    const admin = await makeActor(Role.ADMIN)
+    const send = (name: string) =>
+      client
+        .post('/api/invoices')
+        .header(API_TOKEN_HEADER, admin.token)
+        .file('file', pdfBytes(`NONAME N:${name}`), { filename: `${name}.pdf` })
+
+    const unknown = await send('1')
+    assert.equal(unknown.body().data[0].notes[0].status, 'NAO_EXTRAIDO')
+    assert.deepEqual(unknown.body().data[0].notes[0].missing, ['issuerName'])
+    assert.equal(
+      await Invoice.query()
+        .count('* as total')
+        .then((rows) => Number(rows[0].$extras.total)),
+      0
+    )
+
+    const issuer = await Issuer.create({
+      document: ISSUER_CNPJ,
+      documentType: 'CNPJ',
+      corporateName: 'ACME COMERCIO LTDA',
+    })
+    const known = await send('2')
+    const note = known.body().data[0].notes[0]
+    assert.equal(note.status, 'EXTRAIDO')
+    assert.equal(note.confidence, 'ALERTA')
+    assert.include(note.warnings, 'ISSUER_NAME_FROM_REGISTRY')
+    const invoice = await Invoice.findOrFail(note.invoiceId)
+    assert.equal(invoice.issuerId, issuer.id)
+    assert.equal(
+      await Issuer.query()
+        .count('* as total')
+        .then((rows) => Number(rows[0].$extras.total)),
+      1
+    )
   })
 })

@@ -2,6 +2,7 @@ import { PG_UNIQUE_VIOLATION } from '#enums/upload'
 import ExtractionFailure from '#models/extraction_failure'
 import Invoice from '#models/invoice'
 import Issuer from '#models/issuer'
+import { assess } from '#services/extraction/invoice_validator'
 import InvoiceExtractor from '#services/extraction/invoice_extractor'
 import { sha256 } from '#utils/file_hash'
 import { centsToDecimal } from '#services/extraction/parsing_utils'
@@ -37,6 +38,7 @@ export interface UploadedFile {
 }
 
 const CPF_LENGTH = 11
+export const ISSUER_NAME_FROM_REGISTRY = 'ISSUER_NAME_FROM_REGISTRY'
 
 function hasCode(error: unknown, code: string): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === code
@@ -73,7 +75,8 @@ export default class InvoiceIngestionService {
     return { filename: file.filename, notes }
   }
 
-  private async persist(result: DocumentResult, context: PersistContext): Promise<NoteOutcome> {
+  private async persist(extracted: DocumentResult, context: PersistContext): Promise<NoteOutcome> {
+    const result = await this.completeNameFromRegistry(extracted)
     if (result.status === 'FAILED') return this.recordFailure(result, context)
 
     const duplicate = await this.findDuplicate(result.invoice)
@@ -92,6 +95,20 @@ export default class InvoiceIngestionService {
       const raced = await this.findDuplicate(result.invoice)
       return { status: 'DUPLICADO', invoiceId: raced?.id }
     }
+  }
+
+  /**
+   * Falta só o nome do emitente, mas o CNPJ/CPF lido já está cadastrado: o cadastro fornece o nome.
+   * A nota sai como ALERTA para conferência; sem cadastro, continua falha (nunca se inventa o nome).
+   */
+  private async completeNameFromRegistry(result: DocumentResult): Promise<DocumentResult> {
+    const onlyName = result.status === 'FAILED' && result.missing?.join() === 'issuerName'
+    if (!onlyName || !result.partial?.issuerDocument) return result
+    const issuer = await Issuer.findBy('document', result.partial.issuerDocument)
+    if (!issuer?.corporateName) return result
+    const invoice: ParsedInvoice = { ...result.partial, issuerName: issuer.corporateName }
+    const { confidence, warnings } = assess(invoice, [ISSUER_NAME_FROM_REGISTRY])
+    return { status: 'EXTRACTED', invoice, confidence, warnings }
   }
 
   private async recordFailure(

@@ -11,7 +11,9 @@ import {
 import type { ParsedInstallment, ParsedInvoice } from '#services/extraction/types'
 
 const HAS_NUMBER = /\d/
-const RECEIPT_STRIP = /RECEB(?:EMOS|I\(EMOS\)|I)\s+(?:DE|DO|DA)\s+(.+?),?\s+OS\s+PRODUTOS/i
+/** O canhoto varia: "…, OS PRODUTOS", "…, OS ITENS", "…, EM PERFEITO ESTADO" ou o nome seguido de "|". */
+const RECEIPT_STRIP =
+  /RECEB(?:EMOS|I\(EMOS\)|I)\s+(?:DE|DO|DA)\s+(.+?)(?:,?\s+OS\s+(?:PRODUTOS|ITENS|SERVI[ÇC]OS)|\s*,\s*EM\s+PERFEITO\s+ESTADO|\s+\|)/i
 
 function receiptName(page: PageText): string | null {
   const match = RECEIPT_STRIP.exec(page.text.replaceAll('\n', ' '))
