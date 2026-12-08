@@ -5,8 +5,11 @@ import FilePreview from '~/components/file_preview'
 import { urlFor } from '~/client'
 import { formatDate, formatDocument, formatMoney } from '~/lib/format'
 import { DOC_TYPE_LABELS, FAILURE_LABELS } from '~/lib/labels'
+import Neighbour from '~/components/neighbour'
+import { queryString, type ListQuery, type Neighbours } from '~/lib/list_query'
+import { useListShortcuts } from '~/lib/use_list_shortcuts'
 import { Link } from '@adonisjs/inertia/react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Data } from '@generated/data'
 import type { InertiaProps } from '~/types'
@@ -49,9 +52,19 @@ function Item({
   )
 }
 
+function failureUrl(id: number | null, query: ListQuery): string | null {
+  return id === null ? null : `${urlFor('extraction_failures.show', { id })}${queryString(query)}`
+}
+
 export default function FailureShow({
   failure,
-}: InertiaProps<{ failure: Data.ExtractionFailure }>) {
+  neighbours,
+  list,
+}: InertiaProps<{ failure: Data.ExtractionFailure; neighbours: Neighbours; list: ListQuery }>) {
+  const previousUrl = failureUrl(neighbours.previousId, list)
+  const nextUrl = failureUrl(neighbours.nextId, list)
+  const listUrl = `${urlFor('extraction_failures.index')}${queryString(list)}`
+  useListShortcuts({ previous: previousUrl, next: nextUrl, list: listUrl })
   const partial = (failure.partial ?? null) as ReadData | null
   const absent = new Set(failure.missing ?? [])
   const missing = (field: string) => absent.has(field)
@@ -62,9 +75,21 @@ export default function FailureShow({
       title={failure.filename}
       description={FAILURE_LABELS[failure.reason] ?? failure.reason}
       actions={
-        <Link route="extraction_failures.index" className="btn btn--secondary btn--sm">
-          <ArrowLeft size={14} /> Voltar para as falhas
-        </Link>
+        <div className="page__nav">
+          <Neighbour url={previousUrl} label="Arquivo anterior" hint="Arquivo anterior (←)">
+            <ChevronLeft size={14} /> Anterior
+          </Neighbour>
+          <Neighbour url={nextUrl} label="Próximo arquivo" hint="Próximo arquivo (→)">
+            Próximo <ChevronRight size={14} />
+          </Neighbour>
+          <Link
+            href={listUrl}
+            className="btn btn--secondary btn--sm"
+            title="Voltar para as falhas (Esc)"
+          >
+            <ArrowLeft size={14} /> Voltar para as falhas
+          </Link>
+        </div>
       }
     >
       <div className="detail">

@@ -9,7 +9,9 @@ import { ArrowLeft, ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-reac
 import type { ReactNode } from 'react'
 import { urlFor } from '~/client'
 import type { Data } from '@generated/data'
-import { useInvoiceShortcuts } from '~/lib/use_invoice_shortcuts'
+import { useListShortcuts } from '~/lib/use_list_shortcuts'
+import Neighbour from '~/components/neighbour'
+import { queryString, type ListQuery, type Neighbours } from '~/lib/list_query'
 import type { InertiaProps } from '~/types'
 
 function Item({ label, children }: { label: string; children: ReactNode }) {
@@ -21,46 +23,9 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-type ListQuery = Record<string, string | number | undefined>
-
-function queryString(query: ListQuery): string {
-  const params = new URLSearchParams()
-  for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined) params.set(key, String(value))
-  }
-  return params.size > 0 ? `?${params.toString()}` : ''
-}
-
 function invoiceUrl(id: number | null, query: ListQuery): string | null {
   return id === null ? null : `${urlFor('invoices.show', { id })}${queryString(query)}`
 }
-
-function Neighbour({
-  url,
-  label,
-  hint,
-  children,
-}: {
-  url: string | null
-  label: string
-  hint: string
-  children: ReactNode
-}) {
-  if (url === null) {
-    return (
-      <span className="btn btn--secondary btn--sm" aria-disabled="true" aria-label={label}>
-        {children}
-      </span>
-    )
-  }
-  return (
-    <Link href={url} className="btn btn--secondary btn--sm" aria-label={label} title={hint}>
-      {children}
-    </Link>
-  )
-}
-
-type Neighbours = { previousId: number | null; nextId: number | null }
 
 export default function InvoiceShow({
   invoice,
@@ -71,7 +36,7 @@ export default function InvoiceShow({
   const previousUrl = invoiceUrl(neighbours.previousId, list)
   const nextUrl = invoiceUrl(neighbours.nextId, list)
   const listUrl = `${urlFor('invoices.index')}${queryString(list)}`
-  useInvoiceShortcuts({ previous: previousUrl, next: nextUrl, list: listUrl })
+  useListShortcuts({ previous: previousUrl, next: nextUrl, list: listUrl })
   return (
     <Page
       wide

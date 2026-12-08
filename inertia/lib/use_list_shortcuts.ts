@@ -12,8 +12,8 @@ function hasModifier(event: KeyboardEvent): boolean {
   return event.ctrlKey || event.altKey || event.metaKey || event.shiftKey
 }
 
-/** Setas trocam de nota e Esc volta à lista; `null` desliga a tecla (ponta da lista). */
-export function useInvoiceShortcuts(urls: {
+/** Setas trocam de item (nota, falha…) e Esc volta à lista; `null` desliga a tecla (ponta da lista). */
+export function useListShortcuts(urls: {
   previous: string | null
   next: string | null
   list: string

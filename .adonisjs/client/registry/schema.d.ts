@@ -158,7 +158,7 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user').pageValidator)>>
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/extraction_failure').failureFilterValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/api_extraction_failures_controller').default['index']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/api_extraction_failures_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/api_extraction_failures_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
@@ -418,7 +418,7 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user').pageValidator)>>
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/extraction_failure').failureFilterValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['index']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
@@ -431,10 +431,10 @@ export interface Registry {
       body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/extraction_failure').failureFilterValidator)>>
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/failures_page_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'extraction_failures.file': {
